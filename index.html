@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Bernabéu - Login</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <style>
+        /* Estilos específicos del login (no están en el CSS general) */
+        body {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px 35px 45px 35px;
+            text-align: center;
+        }
+        .login-container .escudo {
+            width: 100px;
+            margin-bottom: 20px;
+        }
+        .login-container h1 {
+            font-size: 24px;
+            color: #2c3e6d;
+            margin-bottom: 8px;
+        }
+        .subtitulo {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c3e6d;
+            margin-bottom: 8px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 14px;
+            border: 1px solid #cccccc;
+            border-radius: 10px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #2c3e6d;
+            box-shadow: 0 0 0 2px rgba(44, 62, 109, 0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #2c3e6d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            background-color: #1a2a4f;
+        }
+        .info-demo {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #95a5a6;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <img class="escudo" src="img/escudorealmadrid.png" alt="Escudo Real Madrid">
+        <h1>Sistema Inteligente de Gestión</h1>
+        <div class="subtitulo">Estadio Santiago Bernabéu</div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label>👤 Usuario</label>
+                <input type="text" id="usuario" placeholder="ej: operador@bernabeu.com" required>
+            </div>
+            <div class="input-group">
+                <label>🔒 Contraseña</label>
+                <input type="password" id="password" placeholder="••••••" required>
+            </div>
+            <button type="submit" class="btn-login">Ingresar al sistema</button>
+        </form>
+
+        <div class="info-demo">
+            ⚡ Demo académica | Acceso simulado<br>
+            Usuario: cualquier correo / Contraseña: cualquier texto
+        </div>
+        <div class="footer">
+            © Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+        </div>
+    </div>
+
+    <script src="js/funciones.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const usuario = document.getElementById('usuario').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if(usuario === "" || password === "") {
+                alert("Por favor ingrese usuario y contraseña");
+                return;
+            }
+            
+            localStorage.setItem('usuario_bernabeu', usuario);
+            registrarLog('Inicio de sesión', 'Login');
+            window.location.href = "dashboard.html";
+        });
+    </script>
+</body>
+</html>

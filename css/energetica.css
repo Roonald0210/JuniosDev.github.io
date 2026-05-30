@@ -1,0 +1,278 @@
+/* ============================================
+   ESTILOS ESPECÍFICOS - MÓDULO GESTIÓN ENERGÉTICA
+   Sistema Inteligente Santiago Bernabéu
+   ============================================ */
+
+/* Panel de consumo en tiempo real */
+.consumo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.medidor-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.medidor-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.medidor-card .icono {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.medidor-card .valor {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2c3e6d;
+}
+
+.medidor-card .unidad {
+    font-size: 14px;
+    color: #777;
+}
+
+.medidor-card .label {
+    font-size: 12px;
+    color: #777;
+    margin-top: 8px;
+}
+
+.medidor-card.alerta {
+    border-left: 4px solid #e74c3c;
+    background-color: #fff5f5;
+}
+
+/* Gráficos de consumo */
+.grafico-container {
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #e0e0e0;
+}
+
+.barra-consumo {
+    margin: 15px 0;
+}
+
+.barra-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.barra-fondo {
+    background-color: #e0e0e0;
+    border-radius: 10px;
+    height: 25px;
+    overflow: hidden;
+}
+
+.barra-lleno {
+    background: linear-gradient(90deg, #2c3e6d, #28a745);
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Comparativa mensual */
+.comparativa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.mes-card {
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.mes-card.actual {
+    border: 2px solid #2c3e6d;
+    background-color: #f0f4fc;
+}
+
+.mes-nombre {
+    font-weight: bold;
+    color: #2c3e6d;
+    margin-bottom: 8px;
+}
+
+.mes-consumo {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.mes-variacion {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.variacion-up {
+    color: #e74c3c;
+}
+
+.variacion-down {
+    color: #28a745;
+}
+
+/* Panel de control de equipos */
+.equipos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.equipo-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.equipo-card.encendido {
+    border-left: 4px solid #28a745;
+    background-color: #f0fff4;
+}
+
+.equipo-card.apagado {
+    border-left: 4px solid #95a5a6;
+    opacity: 0.7;
+}
+
+.equipo-icono {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.equipo-nombre {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.equipo-consumo {
+    font-size: 12px;
+    color: #777;
+}
+
+.btn-equipo {
+    margin-top: 10px;
+    padding: 5px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.btn-encender {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-apagar {
+    background-color: #e74c3c;
+    color: white;
+}
+
+/* Paneles solares */
+.solar-panel {
+    background: linear-gradient(135deg, #2c3e6d 0%, #1a2a4f 100%);
+    border-radius: 15px;
+    padding: 20px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.solar-stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.solar-item {
+    text-align: center;
+}
+
+.solar-valor {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.solar-label {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* Alertas energéticas */
+.alertas-energeticas {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.alerta-item {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Optimización automática */
+.optimizacion-panel {
+    background-color: #e8f4fd;
+    border-radius: 15px;
+    padding: 20px;
+    border-left: 4px solid #2c3e6d;
+    margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .consumo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .comparativa-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .equipos-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .solar-stats {
+        flex-direction: column;
+        text-align: center;
+    }
+}

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Publicidad - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/publicidad.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html" style="background-color:#2c3e6d; color:white;">📢 Publicidad</a>
+        <a href="climatizacion.html">🌡️ Climatización</a>
+        <a href="seguridad.html">🔒 Seguridad</a>
+        <a href="energetica.html">⚡ Energía</a>
+        <a href="mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <!-- Cabecera -->
+        <div class="card">
+            <h2>📢 Módulo 4: Gestión de Publicidad</h2>
+            <p>Administre anunciantes, campañas publicitarias, programación de anuncios y estadísticas de impacto en las pantallas del estadio.</p>
+        </div>
+
+        <!-- Estadísticas rápidas -->
+        <div class="campanas-stats" id="statsContainer"></div>
+
+        <!-- Selección de anunciante -->
+        <div class="card">
+            <h3>🏢 Anunciantes registrados</h3>
+            <div class="anunciantes-grid" id="anunciantesGrid"></div>
+        </div>
+
+        <!-- Campañas del anunciante seleccionado -->
+        <div class="card" id="campanasSection">
+            <h3>📋 Campañas de <span id="anuncianteSeleccionadoNombre">seleccione un anunciante</span></h3>
+            <div id="campanasLista"></div>
+        </div>
+
+        <!-- Formulario para nueva campaña -->
+        <div class="formulario-campana" id="formCampana" style="display: none;">
+            <h3>➕ Nueva campaña publicitaria</h3>
+            <form id="nuevaCampanaForm">
+                <div class="form-row-dos">
+                    <div class="form-group">
+                        <label>Nombre de la campaña</label>
+                        <input type="text" id="campanaNombre" required placeholder="Ej: Navidad 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Presupuesto (€)</label>
+                        <input type="number" id="campanaPresupuesto" required placeholder="Ej: 50000">
+                    </div>
+                </div>
+                <div class="form-row-dos">
+                    <div class="form-group">
+                        <label>Fecha inicio</label>
+                        <input type="date" id="campanaInicio" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha fin</label>
+                        <input type="date" id="campanaFin" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="campanaDescripcion" rows="2" placeholder="Descripción de la campaña..."></textarea>
+                </div>
+                <button type="submit" class="btn-modulo">✅ Crear campaña</button>
+            </form>
+        </div>
+
+        <!-- Configuración de programación (al seleccionar campaña) -->
+        <div class="programacion-panel" id="programacionPanel" style="display: none;">
+            <h3>⏰ Programación de anuncios</h3>
+            <div>
+                <label>📅 Días de aparición:</label>
+                <div class="dias-semana-selector" id="diasSelector"></div>
+            </div>
+            <div class="horario-inputs">
+                <div>
+                    <label>Desde:</label>
+                    <input type="time" id="horaInicio" value="08:00">
+                </div>
+                <div>
+                    <label>Hasta:</label>
+                    <input type="time" id="horaFin" value="22:00">
+                </div>
+                <div>
+                    <label>Frecuencia (min):</label>
+                    <input type="number" id="frecuencia" value="15" min="1" max="60" style="width: 80px;">
+                </div>
+                <div>
+                    <label>Duración (seg):</label>
+                    <input type="number" id="duracion" value="30" min="5" max="120" style="width: 80px;">
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 20px;">🖥️ Pantallas asignadas</h3>
+            <div class="pantallas-publicidad" id="pantallasPublicidad"></div>
+            
+            <button class="btn-modulo" onclick="guardarProgramacion()" style="margin-top: 20px;">💾 Guardar programación</button>
+        </div>
+
+        <!-- Reporte de impresiones -->
+        <div class="reporte-preview" id="reportePanel" style="display: none;">
+            <h3>📊 Reporte de impresiones y estadísticas</h3>
+            <div id="reporteContenido"></div>
+            <button class="btn-modulo" onclick="exportarReporte()">📥 Exportar reporte (PDF/Excel)</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Datos de ejemplo
+        let anunciantes = [];
+        let campañas = [];
+        let anuncianteSeleccionadoId = null;
+        let campañaSeleccionadaId = null;
+        let programacionTemporal = {};
+
+        // Pantallas disponibles
+        const pantallasDisponibles = [
+            "Pantalla 360° Central", "Marcador Principal", "Pantalla Norte", "Pantalla Sur", 
+            "Pantalla Este", "Pantalla Oeste", "Pantalla Exterior", "Pantalla VIP"
+        ];
+
+        // Días de la semana
+        const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+        // Cargar datos iniciales
+        function cargarDatosIniciales() {
+            const anunciantesGuardados = localStorage.getItem('anunciantes_bernabeu');
+            if (anunciantesGuardados) {
+                anunciantes = JSON.parse(anunciantesGuardados);
+            } else {
+                anunciantes = [
+                    { id: 1, nombre: "Adidas", contacto: "marketing@adidas.com", telefono: "+34 912345678", totalInvertido: 250000, campañas: [1, 2] },
+                    { id: 2, nombre: "Emirates", contacto: "publicidad@emirates.com", telefono: "+34 912345679", totalInvertido: 500000, campañas: [3] },
+                    { id: 3, nombre: "Microsoft", contacto: "ads@microsoft.com", telefono: "+34 912345680", totalInvertido: 180000, campañas: [4] },
+                    { id: 4, nombre: "Samsung", contacto: "sponsor@samsung.com", telefono: "+34 912345681", totalInvertido: 320000, campañas: [] }
+                ];
+            }
+
+            const campañasGuardadas = localStorage.getItem('campañas_bernabeu');
+            if (campañasGuardadas) {
+                campañas = JSON.parse(campañasGuardadas);
+            } else {
+                campañas = [
+                    { id: 1, anuncianteId: 1, nombre: "Nueva equipación 2026", presupuesto: 120000, inicio: "2026-05-01", fin: "2026-08-31", descripcion: "Lanzamiento nueva camiseta", estado: "activa", impresiones: 450000 },
+                    { id: 2, anuncianteId: 1, nombre: "Botas Predator", presupuesto: 80000, inicio: "2026-06-01", fin: "2026-07-31", descripcion: "Nueva línea de botas", estado: "activa", impresiones: 280000 },
+                    { id: 3, anuncianteId: 2, nombre: "Fly Better", presupuesto: 200000, inicio: "2026-05-15", fin: "2026-12-31", descripcion: "Campaña de imagen", estado: "activa", impresiones: 620000 },
+                    { id: 4, anuncianteId: 3, nombre: "Azure Cloud", presupuesto: 95000, inicio: "2026-04-01", fin: "2026-09-30", descripcion: "Soluciones cloud", estado: "pausada", impresiones: 150000 }
+                ];
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('anunciantes_bernabeu', JSON.stringify(anunciantes));
+            localStorage.setItem('campañas_bernabeu', JSON.stringify(campañas));
+        }
+
+        // Renderizar estadísticas
+        function renderizarStats() {
+            const totalAnunciantes = anunciantes.length;
+            const totalCampañas = campañas.length;
+            const campañasActivas = campañas.filter(c => c.estado === 'activa').length;
+            const totalImpresiones = campañas.reduce((sum, c) => sum + (c.impresiones || 0), 0);
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <div class="numero">${totalAnunciantes}</div>
+                    <div class="label">Anunciantes activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="numero">${totalCampañas}</div>
+                    <div class="label">Campañas totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="numero">${campañasActivas}</div>
+                    <div class="label">Campañas activas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="numero">${(totalImpresiones / 1000).toFixed(0)}K</div>
+                    <div class="label">Impresiones totales</div>
+                </div>
+            `;
+        }
+
+        // Renderizar anunciantes
+        function renderizarAnunciantes() {
+            const container = document.getElementById('anunciantesGrid');
+            container.innerHTML = anunciantes.map(a => `
+                <div class="anunciante-card ${anuncianteSeleccionadoId === a.id ? 'seleccionado' : ''}" onclick="seleccionarAnunciante(${a.id})">
+                    <div class="anunciante-nombre">🏢 ${a.nombre}</div>
+                    <div class="anunciante-info">📧 ${a.contacto}</div>
+                    <div class="anunciante-info">📞 ${a.telefono}</div>
+                    <div class="anunciante-total">💰 Invertido: €${a.totalInvertido.toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Seleccionar anunciante
+        function seleccionarAnunciante(id) {
+            anuncianteSeleccionadoId = id;
+            const anunciante = anunciantes.find(a => a.id === id);
+            document.getElementById('anuncianteSeleccionadoNombre').innerText = anunciante.nombre;
+            renderizarAnunciantes();
+            renderizarCampañas();
+            document.getElementById('formCampana').style.display = 'block';
+            document.getElementById('programacionPanel').style.display = 'none';
+            document.getElementById('reportePanel').style.display = 'none';
+            campañaSeleccionadaId = null;
+        }
+
+        // Renderizar campañas
+        function renderizarCampañas() {
+            if (!anuncianteSeleccionadoId) {
+                document.getElementById('campanasLista').innerHTML = '<p style="text-align:center; color:#777;">Seleccione un anunciante para ver sus campañas</p>';
+                return;
+            }
+
+            const campañasAnunciante = campañas.filter(c => c.anuncianteId === anuncianteSeleccionadoId);
+            
+            if (campañasAnunciante.length === 0) {
+                document.getElementById('campanasLista').innerHTML = '<p style="text-align:center; color:#777;">No hay campañas para este anunciante</p>';
+                return;
+            }
+
+            document.getElementById('campanasLista').innerHTML = `
+                <table class="campanas-table">
+                    <thead>
+                        <tr><th>Nombre</th><th>Presupuesto</th><th>Período</th><th>Estado</th><th>Impresiones</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        ${campañasAnunciante.map(c => `
+                            <tr>
+                                <td><strong>${c.nombre}</strong><br><small>${c.descripcion}</small></td>
+                                <td>€${c.presupuesto.toLocaleString()}</td>
+                                <td>${c.inicio} → ${c.fin}</td>
+                                <td><span class="estado-${c.estado}">${c.estado === 'activa' ? '✅ Activa' : c.estado === 'pausada' ? '⏸️ Pausada' : '🏁 Finalizada'}</span></td>
+                                <td>${(c.impresiones || 0).toLocaleString()}</td>
+                                <td>
+                                    <button class="btn-modulo" style="padding:5px 10px; font-size:11px;" onclick="configurarProgramacion(${c.id})">⏰ Programar</button>
+                                    <button class="btn-modulo" style="padding:5px 10px; font-size:11px; background-color:#f39c12;" onclick="verReporte(${c.id})">📊 Reporte</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Configurar programación de una campaña
+        function configurarProgramacion(campanaId) {
+            campañaSeleccionadaId = campanaId;
+            const campana = campañas.find(c => c.id === campanaId);
+            
+            // Cargar programación guardada si existe
+            const progGuardada = localStorage.getItem(`prog_${campanaId}`);
+            if (progGuardada) {
+                programacionTemporal = JSON.parse(progGuardada);
+            } else {
+                programacionTemporal = {
+                    dias: [],
+                    horaInicio: "08:00",
+                    horaFin: "22:00",
+                    frecuencia: 15,
+                    duracion: 30,
+                    pantallas: []
+                };
+            }
+
+            // Renderizar selector de días
+            const diasContainer = document.getElementById('diasSelector');
+            diasContainer.innerHTML = diasSemana.map(dia => `
+                <label class="dia-check">
+                    <input type="checkbox" value="${dia}" ${programacionTemporal.dias.includes(dia) ? 'checked' : ''} onchange="toggleDia('${dia}', this.checked)">
+                    ${dia}
+                </label>
+            `).join('');
+
+            document.getElementById('horaInicio').value = programacionTemporal.horaInicio;
+            document.getElementById('horaFin').value = programacionTemporal.horaFin;
+            document.getElementById('frecuencia').value = programacionTemporal.frecuencia;
+            document.getElementById('duracion').value = programacionTemporal.duracion;
+
+            // Renderizar pantallas
+            const pantallasContainer = document.getElementById('pantallasPublicidad');
+            pantallasContainer.innerHTML = pantallasDisponibles.map(pantalla => `
+                <label class="pantalla-publicidad-item ${programacionTemporal.pantallas.includes(pantalla) ? 'seleccionada' : ''}">
+                    <input type="checkbox" value="${pantalla}" ${programacionTemporal.pantallas.includes(pantalla) ? 'checked' : ''} onchange="togglePantalla('${pantalla}', this.checked)">
+                    📺 ${pantalla}
+                </label>
+            `).join('');
+
+            document.getElementById('programacionPanel').style.display = 'block';
+            document.getElementById('reportePanel').style.display = 'none';
+            mostrarAlerta(`Configurando programación para: ${campana.nombre}`, 'info');
+        }
+
+        function toggleDia(dia, checked) {
+            if (checked) {
+                programacionTemporal.dias.push(dia);
+            } else {
+                programacionTemporal.dias = programacionTemporal.dias.filter(d => d !== dia);
+            }
+        }
+
+        function togglePantalla(pantalla, checked) {
+            if (checked) {
+                programacionTemporal.pantallas.push(pantalla);
+            } else {
+                programacionTemporal.pantallas = programacionTemporal.pantallas.filter(p => p !== pantalla);
+            }
+        }
+
+        function guardarProgramacion() {
+            programacionTemporal.horaInicio = document.getElementById('horaInicio').value;
+            programacionTemporal.horaFin = document.getElementById('horaFin').value;
+            programacionTemporal.frecuencia = parseInt(document.getElementById('frecuencia').value);
+            programacionTemporal.duracion = parseInt(document.getElementById('duracion').value);
+
+            localStorage.setItem(`prog_${campañaSeleccionadaId}`, JSON.stringify(programacionTemporal));
+            
+            mostrarAlerta(`Programación guardada para la campaña`, 'exito');
+            registrarLog(`Configuró programación campaña ID ${campañaSeleccionadaId}`, 'Publicidad');
+        }
+
+        // Ver reporte de impresiones
+        function verReporte(campanaId) {
+            const campana = campañas.find(c => c.id === campanaId);
+            const prog = localStorage.getItem(`prog_${campanaId}`);
+            const programacion = prog ? JSON.parse(prog) : null;
+            
+            const impresionesDiarias = Math.floor((campana.impresiones || 0) / 30);
+            const efectividad = Math.min(100, Math.floor((campana.impresiones / campana.presupuesto) * 10));
+            
+            document.getElementById('reporteContenido').innerHTML = `
+                <h4>📊 ${campana.nombre}</h4>
+                <p><strong>Anunciante:</strong> ${anunciantes.find(a => a.id === campana.anuncianteId)?.nombre}</p>
+                <p><strong>Período:</strong> ${campana.inicio} - ${campana.fin}</p>
+                <p><strong>Presupuesto:</strong> €${campana.presupuesto.toLocaleString()}</p>
+                <p><strong>Impresiones totales:</strong> ${(campana.impresiones || 0).toLocaleString()}</p>
+                <p><strong>Impresiones promedio diarias:</strong> ${impresionesDiarias.toLocaleString()}</p>
+                
+                <div class="barra-progreso">
+                    <div class="barra-llenado" style="width: ${efectividad}%;"></div>
+                </div>
+                <p><strong>Efectividad de inversión:</strong> ${efectividad}%</p>
+                
+                ${programacion ? `
+                    <hr style="margin:15px 0;">
+                    <h5>⏰ Configuración activa:</h5>
+                    <p>📅 Días: ${programacion.dias.length > 0 ? programacion.dias.join(', ') : 'No configurado'}</p>
+                    <p>⏱️ Horario: ${programacion.horaInicio} - ${programacion.horaFin}</p>
+                    <p>🔄 Frecuencia: cada ${programacion.frecuencia} min | Duración: ${programacion.duracion} seg</p>
+                    <p>🖥️ Pantallas: ${programacion.pantallas.length > 0 ? programacion.pantallas.join(', ') : 'Sin asignar'}</p>
+                ` : '<p>⚠️ Sin programación configurada</p>'}
+            `;
+            
+            document.getElementById('reportePanel').style.display = 'block';
+            document.getElementById('programacionPanel').style.display = 'none';
+            registrarLog(`Visualizó reporte de campaña ${campana.nombre}`, 'Publicidad');
+        }
+
+        function exportarReporte() {
+            mostrarAlerta('Reporte exportado a PDF/Excel (simulado)', 'exito');
+            registrarLog('Exportó reporte de publicidad', 'Publicidad');
+        }
+
+        // Nueva campaña
+        document.getElementById('nuevaCampanaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!anuncianteSeleccionadoId) {
+                mostrarAlerta('Seleccione un anunciante primero', 'error');
+                return;
+            }
+
+            const nuevaCampana = {
+                id: Date.now(),
+                anuncianteId: anuncianteSeleccionadoId,
+                nombre: document.getElementById('campanaNombre').value,
+                presupuesto: parseInt(document.getElementById('campanaPresupuesto').value),
+                inicio: document.getElementById('campanaInicio').value,
+                fin: document.getElementById('campanaFin').value,
+                descripcion: document.getElementById('campanaDescripcion').value,
+                estado: "activa",
+                impresiones: 0
+            };
+
+            campañas.push(nuevaCampana);
+            
+            // Actualizar total invertido del anunciante
+            const anunciante = anunciantes.find(a => a.id === anuncianteSeleccionadoId);
+            anunciante.totalInvertido += nuevaCampana.presupuesto;
+            anunciante.campañas.push(nuevaCampana.id);
+            
+            guardarDatos();
+            renderizarStats();
+            renderizarAnunciantes();
+            renderizarCampañas();
+            
+            document.getElementById('nuevaCampanaForm').reset();
+            mostrarAlerta('Campaña creada exitosamente', 'exito');
+            registrarLog(`Creó campaña: ${nuevaCampana.nombre}`, 'Publicidad');
+        });
+
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarDatosIniciales();
+            renderizarStats();
+            renderizarAnunciantes();
+            registrarLog('Módulo Publicidad iniciado', 'Publicidad');
+        }
+
+        init();
+    </script>
+</body>
+</html>

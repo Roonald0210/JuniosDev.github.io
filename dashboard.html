@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <style>
+        /* Estilos específicos para el dashboard con imagen panorámica */
+        .hero {
+            background-image: url('img/estadiopanoramica.jpg');
+            background-size: cover;
+            background-position: center 30%;
+            background-repeat: no-repeat;
+            height: 350px;
+            border-radius: 20px;
+            margin: 20px 30px 30px 30px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid #e0e0e0;
+        }
+
+        .hero-text {
+            background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 0 0 20px 20px;
+            width: 100%;
+        }
+
+        .hero-text h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .hero-text p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .info-cards {
+            display: flex;
+            gap: 20px;
+            margin: 30px;
+            flex-wrap: wrap;
+        }
+
+        .info-card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eeeeee;
+            text-align: center;
+        }
+
+        .info-card .numero {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e6d;
+        }
+
+        .info-card .etiqueta {
+            font-size: 14px;
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .bienvenida-card {
+            margin: 0 30px 20px 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="dashboard.html">🏠 Inicio</a>
+        <a href="modulos/cesped.html">🌱 Césped</a>
+        <a href="modulos/eventos.html">📅 Eventos</a>
+        <a href="modulos/audiovisuales.html">📺 Audiovisuales</a>
+        <a href="modulos/publicidad.html">📢 Publicidad</a>
+        <a href="modulos/climatizacion.html">🌡️ Climatización</a>
+        <a href="modulos/seguridad.html">🔒 Seguridad</a>
+        <a href="modulos/energetica.html">⚡ Energía</a>
+        <a href="modulos/mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="modulos/redes.html">📡 Redes IoT</a>
+        <a href="modulos/reportes.html">📊 Reportes</a>
+        <a href="javascript:void(0);" onclick="cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <!-- Imagen panorámica del estadio -->
+    <div class="hero">
+        <div class="hero-text">
+            <h2>Santiago Bernabéu</h2>
+            <p>Estadio Inteligente | Automatización y Control Centralizado</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="bienvenida-card card">
+            <h2>✅ Bienvenido, <span id="nombreUsuario"></span></h2>
+            <p>Panel de control centralizado del Estadio Santiago Bernabéu. Utilice el menú superior para gestionar las operaciones automatizadas de los 10 módulos del sistema.</p>
+        </div>
+
+        <!-- Indicadores rápidos -->
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="numero">10</div>
+                <div class="etiqueta">Módulos activos</div>
+            </div>
+            <div class="info-card">
+                <div class="numero" id="eventosHoy">--</div>
+                <div class="etiqueta">Eventos hoy</div>
+            </div>
+            <div class="info-card">
+                <div class="numero" id="sensoresConectados">--</div>
+                <div class="etiqueta">Sensores IoT conectados</div>
+            </div>
+            <div class="info-card">
+                <div class="numero" id="alertasActivas">--</div>
+                <div class="etiqueta">Alertas activas</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="js/funciones.js"></script>
+    <script>
+        // Función local para cerrar sesión (respaldo)
+        function cerrarSesion() {
+            localStorage.removeItem('usuario_bernabeu');
+            window.location.href = 'index.html';
+        }
+        
+        // Mostrar nombre del usuario
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu');
+            const nombreElem = document.getElementById('nombreUsuario');
+            const displayElem = document.getElementById('usuarioDisplay');
+            
+            if (usuario) {
+                if (nombreElem) nombreElem.innerText = usuario;
+                if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+            } else {
+                // Si no hay usuario, redirigir al login
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Simular datos dinámicos
+        document.getElementById('eventosHoy').innerText = Math.floor(Math.random() * 5) + 1;
+        document.getElementById('sensoresConectados').innerText = Math.floor(Math.random() * 50) + 180;
+        document.getElementById('alertasActivas').innerText = Math.floor(Math.random() * 3);
+        
+        mostrarUsuario();
+    </script>
+</body>
+</html>

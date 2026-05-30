@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Mantenimiento - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/mantenimiento.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html">📢 Publicidad</a>
+        <a href="climatizacion.html">🌡️ Climatización</a>
+        <a href="seguridad.html">🔒 Seguridad</a>
+        <a href="energetica.html">⚡ Energía</a>
+        <a href="mantenimiento.html" style="background-color:#2c3e6d; color:white;">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <!-- Cabecera -->
+        <div class="card">
+            <h2>🔧 Módulo 8: Mantenimiento Preventivo y Correctivo</h2>
+            <p>Gestión centralizada de mantenimiento de componentes del estadio, programación preventiva, órdenes correctivas y asignación de técnicos.</p>
+        </div>
+
+        <!-- Estadísticas rápidas -->
+        <div class="resumen-grid" id="statsContainer"></div>
+
+        <!-- Componentes del estadio -->
+        <div class="card">
+            <h3>🏗️ Componentes del estadio</h3>
+            <div class="componentes-grid" id="componentesGrid"></div>
+        </div>
+
+        <!-- Tabs de órdenes -->
+        <div class="card">
+            <div class="ordenes-tabs">
+                <button class="tab-btn active" onclick="cambiarTab('preventivo')">📋 Mantenimiento Preventivo</button>
+                <button class="tab-btn" onclick="cambiarTab('correctivo')">🔧 Órdenes Correctivas</button>
+                <button class="tab-btn" onclick="cambiarTab('historial')">📜 Historial</button>
+            </div>
+            
+            <div id="preventivoPanel" class="ordenes-lista"></div>
+            <div id="correctivoPanel" class="ordenes-lista" style="display: none;"></div>
+            <div id="historialPanel" style="display: none;">
+                <table class="historial-table">
+                    <thead>
+                        <tr><th>Fecha</th><th>Componente</th><th>Tipo</th><th>Técnico</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody id="historialBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Formulario nueva orden correctiva -->
+        <div class="form-mantenimiento">
+            <h3>➕ Registrar nueva orden de mantenimiento</h3>
+            <form id="nuevaOrdenForm">
+                <div class="form-row-dos">
+                    <div class="form-group">
+                        <label>Componente</label>
+                        <select id="ordenComponente" required>
+                            <option value="">Seleccione...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de mantenimiento</label>
+                        <select id="ordenTipo" required>
+                            <option value="preventivo">Preventivo (programado)</option>
+                            <option value="correctivo">Correctivo (urgente)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-dos">
+                    <div class="form-group">
+                        <label>Prioridad</label>
+                        <select id="ordenPrioridad" required>
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Técnico asignado</label>
+                        <input type="text" id="ordenTecnico" placeholder="Nombre del técnico" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción del trabajo</label>
+                    <textarea id="ordenDescripcion" rows="2" placeholder="Describa las tareas a realizar..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Fecha programada</label>
+                    <input type="date" id="ordenFecha" required>
+                </div>
+                <button type="submit" class="btn-modulo">✅ Crear orden de mantenimiento</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Componentes del estadio
+        let componentes = [
+            { id: 1, nombre: "Sistema de césped retráctil", ubicacion: "Subsuelo", estado: "operativo", ultimoMantenimiento: "2026-04-15", proximoMantenimiento: "2026-06-15" },
+            { id: 2, nombre: "Pantalla 360° envolvente", ubicacion: "Anillo superior", estado: "operativo", ultimoMantenimiento: "2026-05-01", proximoMantenimiento: "2026-07-01" },
+            { id: 3, nombre: "Sistema de sonido (78 altavoces)", ubicacion: "Todo el estadio", estado: "mantenimiento", ultimoMantenimiento: "2026-04-20", proximoMantenimiento: "2026-05-20" },
+            { id: 4, nombre: "Iluminación LED dinámica", ubicacion: "Techos y gradas", estado: "operativo", ultimoMantenimiento: "2026-05-10", proximoMantenimiento: "2026-07-10" },
+            { id: 5, nombre: "Climatización central", ubicacion: "Sótano técnico", estado: "fallo", ultimoMantenimiento: "2026-03-01", proximoMantenimiento: "2026-05-01" },
+            { id: 6, nombre: "Sistema de riego automatizado", ubicacion: "Subsuelo", estado: "operativo", ultimoMantenimiento: "2026-05-05", proximoMantenimiento: "2026-06-05" },
+            { id: 7, nombre: "Puertas de acceso (torniquetes)", ubicacion: "Accesos principales", estado: "operativo", ultimoMantenimiento: "2026-04-25", proximoMantenimiento: "2026-06-25" },
+            { id: 8, nombre: "Paneles solares", ubicacion: "Cubierta", estado: "operativo", ultimoMantenimiento: "2026-04-10", proximoMantenimiento: "2026-07-10" }
+        ];
+
+        // Órdenes de mantenimiento
+        let ordenesPreventivas = [];
+        let ordenesCorrectivas = [];
+        let historialMantenimiento = [];
+
+        // Cargar datos
+        function cargarDatos() {
+            const preventivasGuardadas = localStorage.getItem('ordenes_preventivas');
+            if (preventivasGuardadas) {
+                ordenesPreventivas = JSON.parse(preventivasGuardadas);
+            } else {
+                ordenesPreventivas = [
+                    { id: 1, componente: "Sistema de césped retráctil", tipo: "preventivo", prioridad: "media", tecnico: "Ing. Rodríguez", descripcion: "Lubricación de rieles y revisión de motores", fecha: "2026-06-15", estado: "pendiente" },
+                    { id: 2, componente: "Pantalla 360° envolvente", tipo: "preventivo", prioridad: "baja", tecnico: "Ing. Martínez", descripcion: "Calibración de LEDs y limpieza", fecha: "2026-07-01", estado: "pendiente" }
+                ];
+            }
+            
+            const correctivasGuardadas = localStorage.getItem('ordenes_correctivas');
+            if (correctivasGuardadas) {
+                ordenesCorrectivas = JSON.parse(correctivasGuardadas);
+            } else {
+                ordenesCorrectivas = [
+                    { id: 1, componente: "Climatización central", tipo: "correctivo", prioridad: "alta", tecnico: "Ing. Pérez", descripcion: "Fallo en compresor - Temperatura irregular", fecha: "2026-05-25", estado: "en progreso" }
+                ];
+            }
+            
+            const historialGuardado = localStorage.getItem('historial_mantenimiento');
+            if (historialGuardado) {
+                historialMantenimiento = JSON.parse(historialGuardado);
+            } else {
+                historialMantenimiento = [
+                    { id: 1, fecha: "2026-04-15", componente: "Sistema de césped retráctil", tipo: "preventivo", tecnico: "Ing. Rodríguez", estado: "completado" },
+                    { id: 2, fecha: "2026-04-20", componente: "Sistema de sonido", tipo: "correctivo", tecnico: "Ing. López", estado: "completado" }
+                ];
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('ordenes_preventivas', JSON.stringify(ordenesPreventivas));
+            localStorage.setItem('ordenes_correctivas', JSON.stringify(ordenesCorrectivas));
+            localStorage.setItem('historial_mantenimiento', JSON.stringify(historialMantenimiento));
+        }
+
+        // Renderizar estadísticas
+        function renderizarStats() {
+            const componentesCriticos = componentes.filter(c => c.estado === 'fallo').length;
+            const mantenimientosPendientes = ordenesPreventivas.filter(o => o.estado === 'pendiente').length + ordenesCorrectivas.filter(o => o.estado === 'en progreso').length;
+            const tecnicosActivos = [...new Set([...ordenesPreventivas, ...ordenesCorrectivas].map(o => o.tecnico))].length;
+            const historialTotal = historialMantenimiento.length;
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <div class="icono">🏗️</div>
+                    <div class="valor">${componentes.length}</div>
+                    <div class="label">Componentes totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">⚠️</div>
+                    <div class="valor">${componentesCriticos}</div>
+                    <div class="label">Con fallo crítico</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">🔧</div>
+                    <div class="valor">${mantenimientosPendientes}</div>
+                    <div class="label">Mant. pendientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">👨‍🔧</div>
+                    <div class="valor">${tecnicosActivos}</div>
+                    <div class="label">Técnicos asignados</div>
+                </div>
+            `;
+        }
+
+        // Renderizar componentes
+        function renderizarComponentes() {
+            const container = document.getElementById('componentesGrid');
+            container.innerHTML = componentes.map(c => `
+                <div class="componente-card ${c.estado === 'fallo' ? 'critico' : (c.estado === 'mantenimiento' ? 'pendiente' : '')}">
+                    <div class="componente-nombre">${c.nombre}</div>
+                    <div class="componente-ubicacion">📍 ${c.ubicacion}</div>
+                    <div class="componente-estado estado-${c.estado === 'operativo' ? 'operativo' : (c.estado === 'mantenimiento' ? 'mantenimiento' : 'fallo')}">
+                        ${c.estado === 'operativo' ? '✅ Operativo' : (c.estado === 'mantenimiento' ? '🔧 En mantenimiento' : '⚠️ Fallo detectado')}
+                    </div>
+                    <div class="componente-fecha">📅 Último: ${c.ultimoMantenimiento}</div>
+                    <div class="componente-fecha">⏰ Próximo: ${c.proximoMantenimiento}</div>
+                    <button class="btn-modulo" style="margin-top:10px;" onclick="reportarFallo(${c.id})">🛠️ Reportar fallo</button>
+                </div>
+            `).join('');
+        }
+
+        function reportarFallo(id) {
+            const componente = componentes.find(c => c.id === id);
+            if (componente.estado !== 'fallo') {
+                componente.estado = 'fallo';
+                renderizarComponentes();
+                renderizarStats();
+                mostrarAlerta(`Fallo reportado en: ${componente.nombre}. Se recomienda crear orden correctiva.`, 'error');
+                registrarLog(`Reportó fallo en ${componente.nombre}`, 'Mantenimiento');
+                
+                // Auto-completar formulario con el componente
+                document.getElementById('ordenComponente').value = componente.nombre;
+                document.getElementById('ordenTipo').value = 'correctivo';
+                document.getElementById('ordenPrioridad').value = 'alta';
+            }
+        }
+
+        // Renderizar órdenes preventivas
+        function renderizarPreventivas() {
+            const container = document.getElementById('preventivoPanel');
+            if (ordenesPreventivas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777;">No hay mantenimientos preventivos programados</p>';
+                return;
+            }
+            container.innerHTML = ordenesPreventivas.map(o => `
+                <div class="orden-item prioridad-${o.prioridad}">
+                    <div class="orden-header">
+                        <span class="orden-id">📋 ${o.componente}</span>
+                        <span class="orden-prioridad prioridad-${o.prioridad}-text">${o.prioridad.toUpperCase()}</span>
+                    </div>
+                    <div>📝 ${o.descripcion}</div>
+                    <div class="orden-fecha">📅 Programado: ${o.fecha}</div>
+                    <div class="orden-tecnico">👨‍🔧 Técnico: ${o.tecnico}</div>
+                    <button class="btn-completar" onclick="completarOrden(${o.id}, 'preventivo')">✅ Completar mantenimiento</button>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar órdenes correctivas
+        function renderizarCorrectivas() {
+            const container = document.getElementById('correctivoPanel');
+            if (ordenesCorrectivas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777;">No hay órdenes correctivas activas</p>';
+                return;
+            }
+            container.innerHTML = ordenesCorrectivas.map(o => `
+                <div class="orden-item prioridad-${o.prioridad}">
+                    <div class="orden-header">
+                        <span class="orden-id">🔧 ${o.componente}</span>
+                        <span class="orden-prioridad prioridad-${o.prioridad}-text">${o.prioridad.toUpperCase()} - URGENTE</span>
+                    </div>
+                    <div>📝 ${o.descripcion}</div>
+                    <div class="orden-fecha">📅 Fecha solicitud: ${o.fecha}</div>
+                    <div class="orden-tecnico">👨‍🔧 Técnico: ${o.tecnico}</div>
+                    <div>📊 Estado: ${o.estado === 'en progreso' ? '🔄 En progreso' : '⏳ Pendiente'}</div>
+                    <button class="btn-completar" onclick="completarOrden(${o.id}, 'correctivo')">✅ Marcar como completado</button>
+                </div>
+            `).join('');
+        }
+
+        // Completar orden
+        function completarOrden(id, tipo) {
+            let orden;
+            if (tipo === 'preventivo') {
+                orden = ordenesPreventivas.find(o => o.id === id);
+                ordenesPreventivas = ordenesPreventivas.filter(o => o.id !== id);
+            } else {
+                orden = ordenesCorrectivas.find(o => o.id === id);
+                ordenesCorrectivas = ordenesCorrectivas.filter(o => o.id !== id);
+            }
+            
+            if (orden) {
+                // Agregar al historial
+                const nuevoHistorial = {
+                    id: Date.now(),
+                    fecha: new Date().toISOString().split('T')[0],
+                    componente: orden.componente,
+                    tipo: orden.tipo,
+                    tecnico: orden.tecnico,
+                    estado: "completado"
+                };
+                historialMantenimiento.unshift(nuevoHistorial);
+                if (historialMantenimiento.length > 50) historialMantenimiento.pop();
+                
+                // Actualizar estado del componente
+                const componente = componentes.find(c => c.nombre === orden.componente);
+                if (componente) {
+                    componente.estado = 'operativo';
+                    componente.ultimoMantenimiento = nuevoHistorial.fecha;
+                }
+                
+                guardarDatos();
+                renderizarPreventivas();
+                renderizarCorrectivas();
+                renderizarHistorial();
+                renderizarComponentes();
+                renderizarStats();
+                
+                mostrarAlerta(`Mantenimiento completado: ${orden.componente}`, 'exito');
+                registrarLog(`Completó orden de mantenimiento para ${orden.componente}`, 'Mantenimiento');
+            }
+        }
+
+        // Renderizar historial
+        function renderizarHistorial() {
+            const tbody = document.getElementById('historialBody');
+            if (historialMantenimiento.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay historial de mantenimiento</td></tr>';
+                return;
+            }
+            tbody.innerHTML = historialMantenimiento.map(h => `
+                <tr>
+                    <td>${h.fecha}</td>
+                    <td>${h.componente}</td>
+                    <td>${h.tipo === 'preventivo' ? '🔧 Preventivo' : '🛠️ Correctivo'}</td>
+                    <td>${h.tecnico}</td>
+                    <td>✅ ${h.estado}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Cambiar tabs
+        function cambiarTab(tab) {
+            document.getElementById('preventivoPanel').style.display = 'none';
+            document.getElementById('correctivoPanel').style.display = 'none';
+            document.getElementById('historialPanel').style.display = 'none';
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if (tab === 'preventivo') {
+                document.getElementById('preventivoPanel').style.display = 'block';
+                document.querySelector('.tab-btn').classList.add('active');
+            } else if (tab === 'correctivo') {
+                document.getElementById('correctivoPanel').style.display = 'block';
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            } else {
+                document.getElementById('historialPanel').style.display = 'block';
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+                renderizarHistorial();
+            }
+        }
+
+        // Nueva orden
+        function cargarComponentesEnSelect() {
+            const select = document.getElementById('ordenComponente');
+            select.innerHTML = '<option value="">Seleccione...</option>';
+            componentes.forEach(c => {
+                select.innerHTML += `<option value="${c.nombre}">${c.nombre}</option>`;
+            });
+        }
+
+        document.getElementById('nuevaOrdenForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nuevaOrden = {
+                id: Date.now(),
+                componente: document.getElementById('ordenComponente').value,
+                tipo: document.getElementById('ordenTipo').value,
+                prioridad: document.getElementById('ordenPrioridad').value,
+                tecnico: document.getElementById('ordenTecnico').value,
+                descripcion: document.getElementById('ordenDescripcion').value,
+                fecha: document.getElementById('ordenFecha').value,
+                estado: document.getElementById('ordenTipo').value === 'preventivo' ? 'pendiente' : 'en progreso'
+            };
+            
+            if (!nuevaOrden.componente || !nuevaOrden.fecha) {
+                mostrarAlerta('Complete todos los campos', 'error');
+                return;
+            }
+            
+            if (nuevaOrden.tipo === 'preventivo') {
+                ordenesPreventivas.push(nuevaOrden);
+            } else {
+                ordenesCorrectivas.push(nuevaOrden);
+                // Actualizar estado del componente a "mantenimiento"
+                const componente = componentes.find(c => c.nombre === nuevaOrden.componente);
+                if (componente) componente.estado = 'mantenimiento';
+            }
+            
+            guardarDatos();
+            renderizarPreventivas();
+            renderizarCorrectivas();
+            renderizarComponentes();
+            renderizarStats();
+            
+            document.getElementById('nuevaOrdenForm').reset();
+            mostrarAlerta('Orden de mantenimiento creada exitosamente', 'exito');
+            registrarLog(`Creó orden de mantenimiento para ${nuevaOrden.componente}`, 'Mantenimiento');
+        });
+
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarDatos();
+            cargarComponentesEnSelect();
+            renderizarStats();
+            renderizarComponentes();
+            renderizarPreventivas();
+            renderizarCorrectivas();
+            registrarLog('Módulo Mantenimiento iniciado', 'Mantenimiento');
+        }
+
+        init();
+    </script>
+</body>
+</html>

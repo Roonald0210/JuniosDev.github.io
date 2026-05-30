@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Seguridad - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/seguridad.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html">📢 Publicidad</a>
+        <a href="climatizacion.html">🌡️ Climatización</a>
+        <a href="seguridad.html" style="background-color:#2c3e6d; color:white;">🔒 Seguridad</a>
+        <a href="energetica.html">⚡ Energía</a>
+        <a href="mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <!-- Cabecera -->
+        <div class="card">
+            <h2>🔒 Módulo 6: Seguridad y Accesos</h2>
+            <p>Sistema de control de accesos mediante lectura de códigos QR en boletos digitales, gestión de puertas, monitoreo de ocupación y protocolos de evacuación.</p>
+        </div>
+
+        <!-- Estadísticas de accesos -->
+        <div class="accesos-stats" id="statsContainer"></div>
+
+        <!-- Puertas de acceso -->
+        <div class="card">
+            <h3>🚪 Puertas de acceso</h3>
+            <div class="puertas-grid" id="puertasGrid"></div>
+        </div>
+
+        <!-- Lector de QR para boletos -->
+        <div class="card">
+            <h3>📱 Lector de boletos digitales (QR)</h3>
+            <div class="qr-simulado">
+                <div class="icono-camara" style="font-size: 48px;">📷</div>
+                <div class="codigo" id="qrActual">Boleto pendiente</div>
+                <div style="margin: 10px 0;">
+                    <input type="text" id="qrInput" placeholder="Escanee o ingrese código del boleto" style="width: 70%;">
+                    <button class="btn-modulo" onclick="validarBoleto()">✅ Validar acceso</button>
+                </div>
+                <div id="mensajeLector" style="margin-top: 10px; font-size: 14px;"></div>
+            </div>
+        </div>
+
+        <!-- Lista de boletos válidos pregenerados -->
+        <div class="card">
+            <h3>🎫 Boletos emitidos para hoy</h3>
+            <div class="registros-accesos" id="boletosLista"></div>
+            <button class="btn-modulo" onclick="generarNuevosBoletos()">🔄 Generar nuevos boletos de prueba</button>
+        </div>
+
+        <!-- Mapa de calor de ocupación -->
+        <div class="mapa-calor">
+            <h3>🔥 Ocupación por zonas (aforo en tiempo real)</h3>
+            <div class="zonas-ocupacion" id="ocupacionGrid"></div>
+        </div>
+
+        <!-- Registro de accesos validados -->
+        <div class="card">
+            <h3>📋 Registro de accesos al estadio</h3>
+            <div class="registros-accesos" id="registrosAccesos"></div>
+            <button class="btn-modulo" style="margin-top: 10px;" onclick="limpiarRegistros()">🗑️ Limpiar historial</button>
+        </div>
+
+        <!-- Protocolos de evacuación -->
+        <div class="card">
+            <h3>🚨 Protocolos de evacuación automatizados</h3>
+            <div class="protocolos-grid">
+                <button class="btn-protocolo" onclick="activarProtocolo('incendio')">🔥 Incendio</button>
+                <button class="btn-protocolo" onclick="activarProtocolo('amenaza')">⚠️ Amenaza</button>
+                <button class="btn-protocolo" onclick="activarProtocolo('sismo')">🌍 Sismo</button>
+                <button class="btn-protocolo emergencia" onclick="activarProtocolo('evacuacion')">🏃 Evacuación General</button>
+            </div>
+            <div id="protocoloEstado" style="margin-top: 15px; padding: 10px; border-radius: 8px; display: none;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Puertas de acceso
+        let puertas = [
+            { id: 1, nombre: "Puerta Norte", estado: "cerrada", flujo: 0, capacidad: 5000 },
+            { id: 2, nombre: "Puerta Sur", estado: "cerrada", flujo: 0, capacidad: 5000 },
+            { id: 3, nombre: "Puerta Este", estado: "cerrada", flujo: 0, capacidad: 4000 },
+            { id: 4, nombre: "Puerta Oeste", estado: "cerrada", flujo: 0, capacidad: 4000 },
+            { id: 5, nombre: "Acceso VIP", estado: "cerrada", flujo: 0, capacidad: 500 },
+            { id: 6, nombre: "Salida Emergencia", estado: "cerrada", flujo: 0, capacidad: 1000 }
+        ];
+
+        // Zonas de ocupación (aforo)
+        let zonasOcupacion = [
+            { id: 1, nombre: "Grada Norte", porcentaje: 0, capacidad: 12000 },
+            { id: 2, nombre: "Grada Sur", porcentaje: 0, capacidad: 12000 },
+            { id: 3, nombre: "Grada Este", porcentaje: 0, capacidad: 10000 },
+            { id: 4, nombre: "Grada Oeste", porcentaje: 0, capacidad: 10000 },
+            { id: 5, nombre: "Palcos VIP", porcentaje: 0, capacidad: 3000 },
+            { id: 6, nombre: "Área Comercial", porcentaje: 0, capacidad: 5000 }
+        ];
+
+        // Boletos válidos pregenerados
+        let boletosValidos = [];
+        let registrosAcceso = [];
+        let totalAccesosHoy = 0;
+
+        // Inicializar boletos de prueba
+        function generarBoletosPrueba() {
+            const nombres = [
+                "Carlos Martínez", "Ana García", "Luis Fernández", "Marta Rodríguez", 
+                "Javier López", "Laura Pérez", "Diego Sánchez", "Sofía Ramírez",
+                "Alejandro Torres", "Valentina Díaz", "Juan Pablo Herrera", "Camila Jiménez"
+            ];
+            
+            const zonas = ["Grada Norte", "Grada Sur", "Grada Este", "Grada Oeste", "Palcos VIP"];
+            
+            boletosValidos = [];
+            for (let i = 0; i < 20; i++) {
+                const nombre = nombres[Math.floor(Math.random() * nombres.length)] + " " + (i + 1);
+                const codigo = "RMA-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+                const zona = zonas[Math.floor(Math.random() * zonas.length)];
+                const usado = false;
+                boletosValidos.push({ id: i + 1, nombre, codigo, zona, usado });
+            }
+            guardarBoletos();
+            mostrarBoletos();
+        }
+
+        function guardarBoletos() {
+            localStorage.setItem('boletos_bernabeu', JSON.stringify(boletosValidos));
+        }
+
+        function cargarBoletos() {
+            const guardado = localStorage.getItem('boletos_bernabeu');
+            if (guardado) {
+                boletosValidos = JSON.parse(guardado);
+            } else {
+                generarBoletosPrueba();
+            }
+            mostrarBoletos();
+        }
+
+        function mostrarBoletos() {
+            const container = document.getElementById('boletosLista');
+            const disponibles = boletosValidos.filter(b => !b.usado).length;
+            const usados = boletosValidos.filter(b => b.usado).length;
+            
+            container.innerHTML = `
+                <div style="margin-bottom: 15px; padding: 10px; background: #f0f2f5; border-radius: 8px;">
+                    <strong>📊 Resumen:</strong> ${disponibles} boletos disponibles | ${usados} accesos registrados
+                </div>
+                <table class="campanas-table" style="font-size: 12px;">
+                    <thead>
+                        <tr><th>Código QR</th><th>Titular</th><th>Zona</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        ${boletosValidos.slice(0, 10).map(b => `
+                            <tr>
+                                <td><code>${b.codigo}</code></code></td>
+                                <td>${b.nombre}</td>
+                                <td>${b.zona}</td>
+                                <td>${b.usado ? '❌ Usado' : '✅ Válido'}</td>
+                            </tr>
+                        `).join('')}
+                        ${boletosValidos.length > 10 ? '<tr><td colspan="4" style="text-align:center;">... y ' + (boletosValidos.length - 10) + ' boletos más</td></tr>' : ''}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function generarNuevosBoletos() {
+            generarBoletosPrueba();
+            mostrarAlerta('Se han generado nuevos boletos de prueba', 'exito');
+            registrarLog('Generó nuevos boletos de prueba', 'Seguridad');
+        }
+
+        // Registros de accesos
+        function cargarRegistros() {
+            const guardado = localStorage.getItem('registros_accesos');
+            if (guardado) {
+                registrosAcceso = JSON.parse(guardado);
+                totalAccesosHoy = registrosAcceso.length;
+            }
+            actualizarRegistros();
+        }
+
+        function guardarRegistros() {
+            localStorage.setItem('registros_accesos', JSON.stringify(registrosAcceso));
+        }
+
+        function agregarRegistro(nombre, codigo, zona, resultado, puerta) {
+            const nuevoRegistro = {
+                id: Date.now(),
+                nombre: nombre,
+                codigo: codigo,
+                zona: zona,
+                resultado: resultado,
+                puerta: puerta,
+                fecha: new Date().toLocaleString()
+            };
+            registrosAcceso.unshift(nuevoRegistro);
+            if (registrosAcceso.length > 100) registrosAcceso.pop();
+            totalAccesosHoy = registrosAcceso.length;
+            guardarRegistros();
+            actualizarRegistros();
+            actualizarOcupacionPorZona(zona, resultado === 'exitoso');
+            renderizarStats();
+            renderizarPuertas();
+        }
+
+        function actualizarOcupacionPorZona(zona, incrementar) {
+            const zonaObj = zonasOcupacion.find(z => z.nombre === zona);
+            if (zonaObj && incrementar) {
+                const nuevoPorcentaje = Math.min(100, zonaObj.porcentaje + (100 / zonaObj.capacidad) * 100);
+                zonaObj.porcentaje = Math.round(nuevoPorcentaje);
+            } else if (zonaObj && !incrementar) {
+                // No hacer nada por ahora
+            }
+            renderizarOcupacion();
+        }
+
+        function actualizarRegistros() {
+            const container = document.getElementById('registrosAccesos');
+            if (registrosAcceso.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777;">No hay accesos registrados hoy</p>';
+                return;
+            }
+            container.innerHTML = registrosAcceso.slice(0, 20).map(r => `
+                <div class="registro-item ${r.resultado === 'exitoso' ? 'registro-exitoso' : 'registro-fallido'}">
+                    <div class="registro-info">
+                        <div class="registro-nombre">${r.nombre}</div>
+                        <div class="registro-fecha">${r.fecha}</div>
+                        <div style="font-size:11px;">${r.zona} | Puerta: ${r.puerta} | Código: ${r.codigo}</div>
+                    </div>
+                    <div>${r.resultado === 'exitoso' ? '✅ Acceso concedido' : '❌ Acceso denegado'}</div>
+                </div>
+            `).join('');
+        }
+
+        function limpiarRegistros() {
+            if (confirm('¿Eliminar todo el historial de accesos?')) {
+                registrosAcceso = [];
+                totalAccesosHoy = 0;
+                guardarRegistros();
+                actualizarRegistros();
+                renderizarStats();
+                mostrarAlerta('Historial eliminado', 'exito');
+            }
+        }
+
+        // Validar boleto por QR
+        function validarBoleto() {
+            const codigoInput = document.getElementById('qrInput').value.trim().toUpperCase();
+            const mensajeDiv = document.getElementById('mensajeLector');
+            const puertaSelect = document.getElementById('puertaSelect');
+            
+            if (codigoInput === "") {
+                mensajeDiv.innerHTML = '<span style="color:#e74c3c;">❌ Por favor, escanee o ingrese un código QR</span>';
+                return;
+            }
+            
+            const boleto = boletosValidos.find(b => b.codigo === codigoInput);
+            
+            if (!boleto) {
+                mensajeDiv.innerHTML = '<span style="color:#e74c3c;">❌ Código QR inválido. Boleto no reconocido.</span>';
+                agregarRegistro('Desconocido', codigoInput, 'N/A', 'fallido', 'Lector automático');
+                mostrarAlerta('Acceso denegado: Código inválido', 'error');
+            } else if (boleto.usado) {
+                mensajeDiv.innerHTML = '<span style="color:#e74c3c;">❌ Este boleto ya fue utilizado anteriormente.</span>';
+                agregarRegistro(boleto.nombre, boleto.codigo, boleto.zona, 'fallido (duplicado)', 'Lector automático');
+                mostrarAlerta(`Acceso denegado: El boleto de ${boleto.nombre} ya fue usado`, 'error');
+            } else {
+                // Acceso exitoso
+                boleto.usado = true;
+                guardarBoletos();
+                mensajeDiv.innerHTML = `<span style="color:#28a745;">✅ Acceso concedido. Bienvenido ${boleto.nombre} - Zona: ${boleto.zona}</span>`;
+                agregarRegistro(boleto.nombre, boleto.codigo, boleto.zona, 'exitoso', 'Lector automático');
+                mostrarAlerta(`✅ Acceso autorizado para ${boleto.nombre}`, 'exito');
+                document.getElementById('qrInput').value = '';
+                mostrarBoletos();
+                registrarLog(`Acceso concedido: ${boleto.nombre}`, 'Seguridad');
+            }
+            
+            setTimeout(() => {
+                mensajeDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Renderizar estadísticas
+        function renderizarStats() {
+            const accesosExitosos = registrosAcceso.filter(r => r.resultado === 'exitoso').length;
+            const puertasAbiertas = puertas.filter(p => p.estado === 'abierta').length;
+            const ocupacionPromedio = Math.round(zonasOcupacion.reduce((sum, z) => sum + z.porcentaje, 0) / zonasOcupacion.length);
+            const boletosDisponibles = boletosValidos.filter(b => !b.usado).length;
+
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card">
+                    <div class="icono">👥</div>
+                    <div class="valor">${accesosExitosos}</div>
+                    <div class="label">Accesos registrados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">🎫</div>
+                    <div class="valor">${boletosDisponibles}</div>
+                    <div class="label">Boletos disponibles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">🚪</div>
+                    <div class="valor">${puertasAbiertas}</div>
+                    <div class="label">Puertas abiertas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icono">🔥</div>
+                    <div class="valor">${ocupacionPromedio}%</div>
+                    <div class="label">Ocupación promedio</div>
+                </div>
+            `;
+        }
+
+        // Renderizar puertas
+        function renderizarPuertas() {
+            const container = document.getElementById('puertasGrid');
+            container.innerHTML = puertas.map(p => `
+                <div class="puerta-card ${p.estado === 'abierta' ? 'abierta' : 'cerrada'}">
+                    <div class="puerta-nombre">🚪 ${p.nombre}</div>
+                    <div class="puerta-estado ${p.estado === 'abierta' ? 'estado-abierta' : 'estado-cerrada'}">
+                        ${p.estado === 'abierta' ? '🔓 Abierta' : '🔒 Cerrada'}
+                    </div>
+                    <div>👥 Flujo: ${p.flujo} personas</div>
+                    <div>📊 Capacidad: ${p.capacidad}</div>
+                    <button class="btn-modulo" style="margin-top:10px;" onclick="togglePuerta(${p.id})">
+                        ${p.estado === 'abierta' ? 'Cerrar' : 'Abrir'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function togglePuerta(id) {
+            const puerta = puertas.find(p => p.id === id);
+            puerta.estado = puerta.estado === 'abierta' ? 'cerrada' : 'abierta';
+            renderizarPuertas();
+            mostrarAlerta(`${puerta.nombre} ${puerta.estado === 'abierta' ? 'abierta' : 'cerrada'}`, 'info');
+            registrarLog(`Puerta ${puerta.nombre} ${puerta.estado === 'abierta' ? 'abierta' : 'cerrada'}`, 'Seguridad');
+        }
+
+        // Renderizar ocupación
+        function renderizarOcupacion() {
+            const container = document.getElementById('ocupacionGrid');
+            container.innerHTML = zonasOcupacion.map(z => {
+                let nivel = z.porcentaje > 70 ? 'alta' : (z.porcentaje > 40 ? 'media' : 'baja');
+                let color = z.porcentaje > 70 ? '#e74c3c' : (z.porcentaje > 40 ? '#f39c12' : '#28a745');
+                return `
+                    <div class="zona-ocupacion ${nivel}">
+                        <div class="nombre">${z.nombre}</div>
+                        <div class="porcentaje">${z.porcentaje}%</div>
+                        <div>👥 ${Math.round(z.capacidad * z.porcentaje / 100)} / ${z.capacidad}</div>
+                        <div class="barra-progreso" style="background:#e0e0e0; margin-top:8px;">
+                            <div style="width:${z.porcentaje}%; height:8px; background:${color}; border-radius:5px;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Protocolos de evacuación
+        function activarProtocolo(tipo) {
+            const protocolos = {
+                incendio: { mensaje: "🚨 PROTOCOLO DE INCENDIO - Evacuar por salidas laterales", color: "#e74c3c", acciones: "Activar alarmas, abrir salidas de emergencia" },
+                amenaza: { mensaje: "⚠️ PROTOCOLO DE SEGURIDAD - Amenaza detectada", color: "#e74c3c", acciones: "Asegurar perímetro, activar protocolo" },
+                sismo: { mensaje: "🌍 PROTOCOLO SÍSMICO - Mantener calma, alejarse de vidrios", color: "#f39c12", acciones: "Activar alerta sísmica" },
+                evacuacion: { mensaje: "🏃 EVACUACIÓN GENERAL - Dirigirse a salidas más cercanas", color: "#c0392b", acciones: "Abrir todas las puertas" }
+            };
+            
+            const conf = protocolos[tipo];
+            const estadoDiv = document.getElementById('protocoloEstado');
+            estadoDiv.style.display = 'block';
+            estadoDiv.style.backgroundColor = conf.color;
+            estadoDiv.style.color = 'white';
+            estadoDiv.innerHTML = `<strong>${conf.mensaje}</strong><br><small>${conf.acciones}</small><br><button onclick="document.getElementById('protocoloEstado').style.display='none'" style="margin-top:10px; padding:5px 10px; background:white; color:black; border:none; border-radius:5px;">Cerrar</button>`;
+            
+            // Abrir puertas de emergencia
+            puertas.forEach(p => {
+                if (p.nombre.includes("Emergencia") || tipo === 'evacuacion') {
+                    p.estado = "abierta";
+                }
+            });
+            
+            renderizarPuertas();
+            mostrarAlerta(conf.mensaje, 'error');
+            registrarLog(`Protocolo activado: ${tipo}`, 'Seguridad');
+        }
+
+        // Simular actualización automática de ocupación
+        function simularActualizacionOcupacion() {
+            setInterval(() => {
+                const accesosExitosos = registrosAcceso.filter(r => r.resultado === 'exitoso').length;
+                zonasOcupacion.forEach(zona => {
+                    let porcentajeSimulado = Math.min(100, (accesosExitosos / 100) * 100);
+                    zona.porcentaje = Math.min(100, Math.max(0, porcentajeSimulado + (Math.random() - 0.5) * 10));
+                });
+                renderizarOcupacion();
+                renderizarStats();
+            }, 30000);
+        }
+
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarBoletos();
+            cargarRegistros();
+            renderizarStats();
+            renderizarPuertas();
+            renderizarOcupacion();
+            simularActualizacionOcupacion();
+            registrarLog('Módulo Seguridad iniciado', 'Seguridad');
+        }
+
+        init();
+    </script>
+</body>
+</html>

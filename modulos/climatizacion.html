@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Climatización - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/climatizacion.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html">📢 Publicidad</a>
+        <a href="climatizacion.html" style="background-color:#2c3e6d; color:white;">🌡️ Climatización</a>
+        <a href="seguridad.html">🔒 Seguridad</a>
+        <a href="energetica.html">⚡ Energía</a>
+        <a href="mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <!-- Cabecera -->
+        <div class="card">
+            <h2>🌡️ Módulo 5: Climatización Inteligente</h2>
+            <p>Monitoreo y control de temperatura, humedad, calidad del aire, ventilación por zonas y techo retráctil del Estadio Santiago Bernabéu.</p>
+        </div>
+
+        <!-- Sensores principales -->
+        <div class="monitoreo-grid" id="sensoresGrid"></div>
+
+        <!-- Zonas del estadio -->
+        <div class="zonas-map">
+            <h3>🗺️ Climatización por zonas</h3>
+            <div class="zonas-grid" id="zonasGrid"></div>
+        </div>
+
+        <!-- Panel de control general -->
+        <div class="control-panel">
+            <h3>🎮 Control de climatización</h3>
+            <div class="control-slider">
+                <label>🌡️ Temperatura objetivo (°C): <span id="tempObjetivoValor">22</span></label>
+                <input type="range" id="tempObjetivo" min="16" max="28" value="22" onchange="ajustarTemperaturaGeneral()">
+            </div>
+            <div class="control-slider">
+                <label>💧 Humedad objetivo (%): <span id="humedadObjetivoValor">55</span></label>
+                <input type="range" id="humedadObjetivo" min="30" max="70" value="55" onchange="ajustarHumedadGeneral()">
+            </div>
+            <div class="control-slider">
+                <label>💨 Velocidad ventilación (%): <span id="ventilacionValor">60</span></label>
+                <input type="range" id="ventilacionControl" min="0" max="100" value="60" onchange="ajustarVentilacion()">
+            </div>
+            <button class="btn-modulo" onclick="aplicarConfiguracionAutomatica()">⚡ Aplicar configuración automática por ocupación</button>
+        </div>
+
+        <!-- Techo retráctil -->
+        <div class="techo-panel">
+            <h3>🏟️ Techo Retráctil</h3>
+            <div class="techo-estado" id="techoEstado">☀️ ABIERTO</div>
+            <div>
+                <button class="btn-techo" onclick="controlarTecho('abrir')">🔓 ABRIR TECHO</button>
+                <button class="btn-techo" onclick="controlarTecho('cerrar')">🔒 CERRAR TECHO</button>
+            </div>
+            <p style="margin-top: 15px; font-size: 12px; opacity: 0.8;">Control manual o automático según condiciones climáticas</p>
+        </div>
+
+        <!-- Calidad del aire -->
+        <div class="aire-panel">
+            <h3>🌬️ Calidad del aire</h3>
+            <div class="calidad-indicador">
+                <div class="calidad-barra">
+                    <div class="calidad-llenado" id="calidadBarra" style="width: 75%;"></div>
+                </div>
+                <div class="calidad-texto" id="calidadTexto">Buena</div>
+            </div>
+            <div class="control-slider">
+                <label>🔄 Renovación de aire (%): <span id="renovacionValor">40</span></label>
+                <input type="range" id="renovacionAire" min="0" max="100" value="40" onchange="ajustarRenovacionAire()">
+            </div>
+        </div>
+
+        <!-- Historial y alertas -->
+        <div class="card">
+            <h3>⚠️ Alertas recientes</h3>
+            <div id="alertasLista" class="alertas-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>📜 Historial de climatización</h3>
+            <div class="historial-clima">
+                <table id="historialTabla">
+                    <thead>
+                        <tr><th>Fecha y hora</th><th>Acción</th><th>Valor</th><th>Zona</th></tr>
+                    </thead>
+                    <tbody id="historialBody">
+                        <tr><td colspan="4" style="text-align:center;">No hay registros</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-modulo" style="margin-top: 10px;" onclick="limpiarHistorialClima()">🗑️ Limpiar historial</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Datos de sensores
+        let sensores = {
+            temperatura: { valor: 22.5, unidad: "°C", estado: "normal", alerta: false },
+            humedad: { valor: 55, unidad: "%", estado: "normal", alerta: false },
+            calidadAire: { valor: 75, unidad: "%", estado: "normal", alerta: false },
+            co2: { valor: 420, unidad: "ppm", estado: "normal", alerta: false }
+        };
+
+        // Zonas del estadio
+        let zonas = [
+            { id: 1, nombre: "Grada Norte", temperatura: 21, humedad: 52, ventilacion: 65 },
+            { id: 2, nombre: "Grada Sur", temperatura: 23, humedad: 58, ventilacion: 70 },
+            { id: 3, nombre: "Grada Este", temperatura: 22, humedad: 55, ventilacion: 60 },
+            { id: 4, nombre: "Grada Oeste", temperatura: 22, humedad: 54, ventilacion: 62 },
+            { id: 5, nombre: "Palcos VIP", temperatura: 20, humedad: 50, ventilacion: 50 },
+            { id: 6, nombre: "Zona de Prensa", temperatura: 21, humedad: 53, ventilacion: 55 },
+            { id: 7, nombre: "Área Comercial", temperatura: 23, humedad: 60, ventilacion: 75 },
+            { id: 8, nombre: "Vestuarios", temperatura: 19, humedad: 48, ventilacion: 45 }
+        ];
+
+        let historialClima = [];
+        let alertas = [];
+        let techoAbierto = true;
+        let zonaSeleccionada = null;
+
+        // Cargar historial
+        function cargarHistorialClima() {
+            const guardado = localStorage.getItem('historial_clima');
+            if (guardado) {
+                historialClima = JSON.parse(guardado);
+            }
+            actualizarHistorialTabla();
+        }
+
+        function guardarHistorialClima() {
+            localStorage.setItem('historial_clima', JSON.stringify(historialClima));
+        }
+
+        function agregarHistorialClima(accion, valor, zona = "General") {
+            const ahora = new Date().toLocaleString('es-ES');
+            historialClima.unshift({ fecha: ahora, accion: accion, valor: valor, zona: zona });
+            if (historialClima.length > 50) historialClima.pop();
+            guardarHistorialClima();
+            actualizarHistorialTabla();
+            registrarLog(accion, 'Climatización');
+        }
+
+        function actualizarHistorialTabla() {
+            const tbody = document.getElementById('historialBody');
+            if (historialClima.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No hay registros</td></tr>';
+                return;
+            }
+            tbody.innerHTML = historialClima.map(h => `
+                <tr>
+                    <td>${h.fecha}</td>
+                    <td>${h.accion}</td>
+                    <td>${h.valor}</td>
+                    <td>${h.zona}</td>
+                </tr>
+            `).join('');
+        }
+
+        function limpiarHistorialClima() {
+            if (confirm('¿Eliminar todo el historial de climatización?')) {
+                historialClima = [];
+                guardarHistorialClima();
+                actualizarHistorialTabla();
+                mostrarAlerta('Historial eliminado', 'exito');
+            }
+        }
+
+        // Agregar alerta
+        function agregarAlerta(mensaje) {
+            const nuevaAlerta = { id: Date.now(), mensaje: mensaje, fecha: new Date().toLocaleString() };
+            alertas.unshift(nuevaAlerta);
+            if (alertas.length > 10) alertas.pop();
+            renderizarAlertas();
+            mostrarAlertaPanel(mensaje);
+        }
+
+        function renderizarAlertas() {
+            const container = document.getElementById('alertasLista');
+            if (alertas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777;">No hay alertas activas</p>';
+                return;
+            }
+            container.innerHTML = alertas.map(a => `
+                <div class="alerta-item">
+                    <span>⚠️ ${a.mensaje}</span>
+                    <span style="font-size:11px; color:#999;">${a.fecha}</span>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar sensores
+        function renderizarSensores() {
+            const container = document.getElementById('sensoresGrid');
+            container.innerHTML = `
+                <div class="sensor-card ${sensores.temperatura.alerta ? 'alerta' : ''}">
+                    <div class="icono">🌡️</div>
+                    <div class="valor">${sensores.temperatura.valor}</div>
+                    <div class="unidad">${sensores.temperatura.unidad}</div>
+                    <div class="label">Temperatura</div>
+                    <div class="estado ${sensores.temperatura.estado === 'normal' ? 'estado-normal' : 'estado-alerta'}">
+                        ${sensores.temperatura.estado === 'normal' ? '✅ Normal' : '⚠️ Alerta'}
+                    </div>
+                </div>
+                <div class="sensor-card ${sensores.humedad.alerta ? 'alerta' : ''}">
+                    <div class="icono">💧</div>
+                    <div class="valor">${sensores.humedad.valor}</div>
+                    <div class="unidad">${sensores.humedad.unidad}</div>
+                    <div class="label">Humedad</div>
+                    <div class="estado ${sensores.humedad.estado === 'normal' ? 'estado-normal' : 'estado-alerta'}">
+                        ${sensores.humedad.estado === 'normal' ? '✅ Normal' : '⚠️ Alerta'}
+                    </div>
+                </div>
+                <div class="sensor-card ${sensores.calidadAire.alerta ? 'alerta' : ''}">
+                    <div class="icono">🌬️</div>
+                    <div class="valor">${sensores.calidadAire.valor}</div>
+                    <div class="unidad">${sensores.calidadAire.unidad}</div>
+                    <div class="label">Calidad del aire</div>
+                    <div class="estado ${sensores.calidadAire.estado === 'normal' ? 'estado-normal' : 'estado-alerta'}">
+                        ${sensores.calidadAire.estado === 'normal' ? '✅ Buena' : '⚠️ Mala'}
+                    </div>
+                </div>
+                <div class="sensor-card ${sensores.co2.alerta ? 'alerta' : ''}">
+                    <div class="icono">🫧</div>
+                    <div class="valor">${sensores.co2.valor}</div>
+                    <div class="unidad">${sensores.co2.unidad}</div>
+                    <div class="label">CO₂</div>
+                    <div class="estado ${sensores.co2.estado === 'normal' ? 'estado-normal' : 'estado-alerta'}">
+                        ${sensores.co2.estado === 'normal' ? '✅ Óptimo' : '⚠️ Elevado'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar zonas
+        function renderizarZonas() {
+            const container = document.getElementById('zonasGrid');
+            container.innerHTML = zonas.map(z => `
+                <div class="zona-card ${zonaSeleccionada === z.id ? 'seleccionada' : ''}" onclick="seleccionarZona(${z.id})">
+                    <div class="zona-nombre">${z.nombre}</div>
+                    <div class="zona-temperatura">🌡️ ${z.temperatura}°C</div>
+                    <div>💧 ${z.humedad}%</div>
+                    <div>💨 ${z.ventilacion}%</div>
+                    <div class="zona-control">
+                        <button class="btn-modulo" style="padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); ajustarZona(${z.id})">⚙️ Ajustar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function seleccionarZona(id) {
+            zonaSeleccionada = id;
+            renderizarZonas();
+            const zona = zonas.find(z => z.id === id);
+            mostrarAlerta(`Zona seleccionada: ${zona.nombre}`, 'info');
+        }
+
+        function ajustarZona(id) {
+            const zona = zonas.find(z => z.id === id);
+            const nuevaTemp = prompt(`Ajustar temperatura para ${zona.nombre} (16-28°C):`, zona.temperatura);
+            if (nuevaTemp && !isNaN(nuevaTemp) && nuevaTemp >= 16 && nuevaTemp <= 28) {
+                zona.temperatura = parseFloat(nuevaTemp);
+                agregarHistorialClima(`Ajuste manual de temperatura`, `${nuevaTemp}°C`, zona.nombre);
+                renderizarZonas();
+                mostrarAlerta(`${zona.nombre}: Temperatura ajustada a ${nuevaTemp}°C`, 'exito');
+            }
+        }
+
+        // Controles generales
+        function ajustarTemperaturaGeneral() {
+            const valor = document.getElementById('tempObjetivo').value;
+            document.getElementById('tempObjetivoValor').innerText = valor;
+            sensores.temperatura.valor = parseFloat(valor);
+            sensores.temperatura.alerta = (valor > 26 || valor < 18);
+            sensores.temperatura.estado = sensores.temperatura.alerta ? 'alerta' : 'normal';
+            
+            if (sensores.temperatura.alerta) {
+                agregarAlerta(`Temperatura fuera de rango óptimo: ${valor}°C`);
+            }
+            
+            renderizarSensores();
+            agregarHistorialClima('Ajuste temperatura general', `${valor}°C`);
+            mostrarAlerta(`Temperatura objetivo: ${valor}°C`, 'info');
+        }
+
+        function ajustarHumedadGeneral() {
+            const valor = document.getElementById('humedadObjetivo').value;
+            document.getElementById('humedadObjetivoValor').innerText = valor;
+            sensores.humedad.valor = parseFloat(valor);
+            sensores.humedad.alerta = (valor > 65 || valor < 40);
+            sensores.humedad.estado = sensores.humedad.alerta ? 'alerta' : 'normal';
+            
+            if (sensores.humedad.alerta) {
+                agregarAlerta(`Humedad fuera de rango óptimo: ${valor}%`);
+            }
+            
+            renderizarSensores();
+            agregarHistorialClima('Ajuste humedad general', `${valor}%`);
+        }
+
+        function ajustarVentilacion() {
+            const valor = document.getElementById('ventilacionControl').value;
+            document.getElementById('ventilacionValor').innerText = valor;
+            agregarHistorialClima('Ajuste ventilación general', `${valor}%`);
+        }
+
+        function ajustarRenovacionAire() {
+            const valor = document.getElementById('renovacionAire').value;
+            document.getElementById('renovacionValor').innerText = valor;
+            sensores.calidadAire.valor = Math.min(100, parseInt(valor) + 30);
+            sensores.calidadAire.alerta = sensores.calidadAire.valor < 50;
+            sensores.calidadAire.estado = sensores.calidadAire.alerta ? 'alerta' : 'normal';
+            
+            document.getElementById('calidadBarra').style.width = `${sensores.calidadAire.valor}%`;
+            document.getElementById('calidadTexto').innerHTML = 
+                sensores.calidadAire.valor >= 70 ? 'Buena' : sensores.calidadAire.valor >= 50 ? 'Regular' : 'Mala';
+            
+            renderizarSensores();
+            agregarHistorialClima('Ajuste renovación de aire', `${valor}%`);
+        }
+
+        function aplicarConfiguracionAutomatica() {
+            const ocupacion = Math.floor(Math.random() * 100);
+            let tempAuto, humedadAuto, ventilacionAuto;
+            
+            if (ocupacion > 70) {
+                tempAuto = 20;
+                humedadAuto = 50;
+                ventilacionAuto = 80;
+                agregarAlerta(`Alta ocupación (${ocupacion}%): Aumentando ventilación`);
+            } else if (ocupacion > 30) {
+                tempAuto = 22;
+                humedadAuto = 55;
+                ventilacionAuto = 60;
+            } else {
+                tempAuto = 23;
+                humedadAuto = 58;
+                ventilacionAuto = 40;
+            }
+            
+            document.getElementById('tempObjetivo').value = tempAuto;
+            document.getElementById('humedadObjetivo').value = humedadAuto;
+            document.getElementById('ventilacionControl').value = ventilacionAuto;
+            document.getElementById('renovacionAire').value = ventilacionAuto;
+            
+            ajustarTemperaturaGeneral();
+            ajustarHumedadGeneral();
+            ajustarVentilacion();
+            ajustarRenovacionAire();
+            
+            agregarHistorialClima('Configuración automática por ocupación', `Temp:${tempAuto}°C, Hum:${humedadAuto}%, Vent:${ventilacionAuto}%`);
+            mostrarAlerta(`Configuración automática aplicada según ocupación del ${ocupacion}%`, 'exito');
+        }
+
+        // Control de techo retráctil
+        function controlarTecho(accion) {
+            if (accion === 'abrir' && !techoAbierto) {
+                techoAbierto = true;
+                document.getElementById('techoEstado').innerHTML = '☀️ ABIERTO';
+                agregarHistorialClima('Apertura de techo retráctil', 'Abierto');
+                mostrarAlerta('Techo retráctil abierto', 'exito');
+            } else if (accion === 'cerrar' && techoAbierto) {
+                techoAbierto = false;
+                document.getElementById('techoEstado').innerHTML = '🔒 CERRADO';
+                agregarHistorialClima('Cierre de techo retráctil', 'Cerrado');
+                mostrarAlerta('Techo retráctil cerrado', 'exito');
+            } else {
+                mostrarAlerta(`El techo ya está ${techoAbierto ? 'abierto' : 'cerrado'}`, 'info');
+            }
+        }
+
+        function mostrarAlertaPanel(mensaje) {
+            // Simular alerta visual (puede expandirse después)
+            console.log('ALERTA:', mensaje);
+        }
+
+        // Simular monitoreo en tiempo real
+        function simularMonitoreo() {
+            setInterval(() => {
+                // Simular cambios aleatorios en sensores
+                const nuevaTemp = (18 + Math.random() * 10).toFixed(1);
+                const nuevaHumedad = Math.floor(40 + Math.random() * 30);
+                const nuevoCO2 = Math.floor(350 + Math.random() * 200);
+                
+                sensores.temperatura.valor = parseFloat(nuevaTemp);
+                sensores.humedad.valor = nuevaHumedad;
+                sensores.co2.valor = nuevoCO2;
+                
+                sensores.temperatura.alerta = (nuevaTemp > 26 || nuevaTemp < 18);
+                sensores.humedad.alerta = (nuevaHumedad > 65 || nuevaHumedad < 40);
+                sensores.co2.alerta = (nuevoCO2 > 800);
+                
+                sensores.temperatura.estado = sensores.temperatura.alerta ? 'alerta' : 'normal';
+                sensores.humedad.estado = sensores.humedad.alerta ? 'alerta' : 'normal';
+                sensores.co2.estado = sensores.co2.alerta ? 'alerta' : 'normal';
+                
+                if (sensores.temperatura.alerta) agregarAlerta(`Temperatura anómala: ${nuevaTemp}°C`);
+                if (sensores.humedad.alerta) agregarAlerta(`Humedad anómala: ${nuevaHumedad}%`);
+                if (sensores.co2.alerta) agregarAlerta(`CO₂ elevado: ${nuevoCO2}ppm`);
+                
+                renderizarSensores();
+            }, 30000); // cada 30 segundos
+        }
+
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarHistorialClima();
+            renderizarSensores();
+            renderizarZonas();
+            simularMonitoreo();
+            registrarLog('Módulo Climatización iniciado', 'Climatización');
+        }
+
+        init();
+    </script>
+</body>
+</html>

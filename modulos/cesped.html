@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Césped - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/cesped.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html" style="background-color:#2c3e6d; color:white;">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html">📢 Publicidad</a>
+        <a href="climatizacion.html">🌡️ Climatización</a>
+        <a href="seguridad.html">🔒 Seguridad</a>
+        <a href="energetica.html">⚡ Energía</a>
+        <a href="mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>🌱 Módulo 1: Gestión del Césped Retráctil</h2>
+            <p>Control y monitoreo del sistema de césped retráctil del Estadio Santiago Bernabéu. Supervise el estado de las 6 bandejas, active el movimiento y reciba alertas en tiempo real.</p>
+        </div>
+
+        <!-- Panel de alertas en tiempo real -->
+        <div id="alertaPanel" class="alerta-tiempo-real">
+            ⚠️ <span id="mensajeAlerta"></span>
+        </div>
+
+        <!-- Indicadores rápidos -->
+        <div class="status-panel">
+            <div class="status-card">
+                <div class="icono">🌡️</div>
+                <div class="valor" id="tempConservacion">--</div>
+                <div class="label">Temperatura subsuelo (°C)</div>
+            </div>
+            <div class="status-card">
+                <div class="icono">💧</div>
+                <div class="valor" id="humedadConservacion">--</div>
+                <div class="label">Humedad subsuelo (%)</div>
+            </div>
+            <div class="status-card">
+                <div class="icono">💡</div>
+                <div class="valor" id="iluminacionLED">--</div>
+                <div class="label">Iluminación LED subterránea</div>
+            </div>
+            <div class="status-card">
+                <div class="icono">🚿</div>
+                <div class="valor" id="riegoEstado">--</div>
+                <div class="label">Sistema de riego</div>
+            </div>
+        </div>
+
+        <!-- Botones de control principales -->
+        <div class="card">
+            <h3>🎮 Control de movimiento</h3>
+            <div class="botones-accion">
+                <button class="btn-accion" onclick="moverCesped('ascender')">⬆️ Ascender césped</button>
+                <button class="btn-accion" onclick="moverCesped('descender')">⬇️ Descender césped</button>
+            </div>
+        </div>
+
+        <!-- Monitoreo de 6 bandejas -->
+        <div class="card">
+            <h3>📊 Monitoreo de bandejas (6 secciones)</h3>
+            <div class="bandejas-grid" id="bandejasContainer"></div>
+        </div>
+
+        <!-- Configuración de sistemas auxiliares -->
+        <div class="card">
+            <h3>⚙️ Configuración de sistemas</h3>
+            <div class="form-row">
+                <div>
+                    <label>💡 Intensidad iluminación LED (%)</label>
+                    <input type="range" id="ledIntensity" min="0" max="100" value="60" onchange="configurarIluminacion()">
+                    <span id="ledValue">60</span>%
+                </div>
+                <div>
+                    <label>🚿 Duración riego (minutos)</label>
+                    <input type="number" id="riegoDuracion" value="10" min="1" max="60">
+                    <button class="btn-modulo" style="margin-top:10px;" onclick="configurarRiego()">Aplicar riego</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de movimientos -->
+        <div class="card">
+            <h3>📜 Historial de movimientos del sistema retráctil</h3>
+            <div class="historial-table">
+                <table id="historialTabla">
+                    <thead>
+                        <tr><th>Fecha y hora</th><th>Acción</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody id="historialBody">
+                        <tr><td colspan="3" style="text-align:center;">No hay movimientos registrados</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-modulo" style="margin-top:15px;" onclick="limpiarHistorial()">🗑️ Limpiar historial</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Estado simulado de las 6 bandejas
+        let bandejas = [
+            { id: 1, estado: 'OK', temperatura: 18, alerta: false },
+            { id: 2, estado: 'OK', temperatura: 18, alerta: false },
+            { id: 3, estado: 'OK', temperatura: 18, alerta: false },
+            { id: 4, estado: 'OK', temperatura: 18, alerta: false },
+            { id: 5, estado: 'OK', temperatura: 18, alerta: false },
+            { id: 6, estado: 'OK', temperatura: 18, alerta: false }
+        ];
+
+        let historial = [];
+
+        // Cargar historial desde localStorage
+        function cargarHistorial() {
+            const guardado = localStorage.getItem('historial_cesped');
+            if (guardado) {
+                historial = JSON.parse(guardado);
+            }
+            actualizarTablaHistorial();
+        }
+
+        // Guardar historial
+        function guardarHistorial() {
+            localStorage.setItem('historial_cesped', JSON.stringify(historial));
+        }
+
+        // Agregar evento al historial
+        function agregarHistorial(accion, estado) {
+            const ahora = new Date();
+            const fechaStr = ahora.toLocaleString('es-ES');
+            historial.unshift({ fecha: fechaStr, accion: accion, estado: estado });
+            if (historial.length > 20) historial.pop();
+            guardarHistorial();
+            actualizarTablaHistorial();
+            registrarLog(accion, 'Césped');
+        }
+
+        // Actualizar tabla de historial
+        function actualizarTablaHistorial() {
+            const tbody = document.getElementById('historialBody');
+            if (historial.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No hay movimientos registrados</td></tr>';
+                return;
+            }
+            tbody.innerHTML = historial.map(h => `
+                <tr>
+                    <td>${h.fecha}</td>
+                    <td>${h.accion}</td>
+                    <td style="color: ${h.estado === 'Éxito' ? '#28a745' : '#e74c3c'}">${h.estado}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Mostrar alerta en panel superior
+        function mostrarAlertaPanel(mensaje) {
+            const alertaPanel = document.getElementById('alertaPanel');
+            const mensajeAlerta = document.getElementById('mensajeAlerta');
+            mensajeAlerta.innerText = mensaje;
+            alertaPanel.classList.add('mostrar');
+            setTimeout(() => {
+                alertaPanel.classList.remove('mostrar');
+            }, 5000);
+        }
+
+        // Simular movimiento del césped
+        function moverCesped(accion) {
+            const textoAccion = accion === 'ascender' ? 'Ascenso de césped' : 'Descenso de césped';
+            
+            // Simular verificación de obstrucciones
+            const obstruccion = Math.random() < 0.1; // 10% probabilidad de fallo simulado
+            
+            if (obstruccion) {
+                agregarHistorial(textoAccion, 'Fallido - Obstrucción detectada');
+                mostrarAlertaPanel(`⚠️ ALERTA: Obstrucción detectada en el sistema de rieles. No se pudo ${accion} el césped.`);
+                mostrarAlerta(`Obstrucción detectada en rieles`, 'error');
+            } else {
+                agregarHistorial(textoAccion, 'Éxito');
+                mostrarAlertaPanel(`✅ ${textoAccion} completado exitosamente`);
+                mostrarAlerta(`${textoAccion} completado`, 'exito');
+                
+                // Simular cambio en temperatura por movimiento
+                if (accion === 'ascender') {
+                    document.getElementById('tempConservacion').innerText = (18 + Math.random() * 3).toFixed(1);
+                }
+            }
+        }
+
+        // Actualizar visualización de bandejas
+        function actualizarBandejas() {
+            const container = document.getElementById('bandejasContainer');
+            container.innerHTML = bandejas.map(b => `
+                <div class="bandeja-card ${b.alerta ? 'alerta' : ''}">
+                    <div class="bandeja-numero">Bandeja ${b.id}</div>
+                    <div class="bandeja-estado ${b.estado === 'OK' ? 'estado-ok' : 'estado-alerta'}">
+                        ${b.estado === 'OK' ? '✅ Operativo' : '⚠️ Alerta'}
+                    </div>
+                    <div style="font-size:11px; margin-top:8px;">🌡️ ${b.temperatura}°C</div>
+                </div>
+            `).join('');
+        }
+
+        // Simular monitoreo en tiempo real (cambios aleatorios)
+        function simularMonitoreo() {
+            setInterval(() => {
+                // Simular cambios aleatorios en bandejas
+                bandejas = bandejas.map(b => {
+                    const nuevaTemp = (16 + Math.random() * 8).toFixed(1);
+                    const tieneAlerta = Math.random() < 0.05; // 5% probabilidad de alerta
+                    return {
+                        ...b,
+                        temperatura: nuevaTemp,
+                        alerta: tieneAlerta,
+                        estado: tieneAlerta ? 'ALERTA' : 'OK'
+                    };
+                });
+                actualizarBandejas();
+
+                // Actualizar sensores ambientales simulados
+                document.getElementById('tempConservacion').innerText = (16 + Math.random() * 6).toFixed(1);
+                document.getElementById('humedadConservacion').innerText = Math.floor(50 + Math.random() * 40);
+                
+                // Verificar si alguna bandeja tiene alerta para mostrar notificación
+                const alertas = bandejas.filter(b => b.alerta);
+                if (alertas.length > 0) {
+                    mostrarAlertaPanel(`⚠️ Alerta en bandeja(s) ${alertas.map(a => a.id).join(', ')}. Verificar fricción o bloqueo.`);
+                }
+            }, 15000); // cada 15 segundos
+        }
+
+        // Configurar iluminación LED
+        function configurarIluminacion() {
+            const intensidad = document.getElementById('ledIntensity').value;
+            document.getElementById('ledValue').innerText = intensidad;
+            document.getElementById('iluminacionLED').innerHTML = intensidad > 0 ? `💡 ${intensidad}%` : '❌ Apagado';
+            agregarHistorial(`Configuración iluminación LED al ${intensidad}%`, 'Éxito');
+            mostrarAlerta(`Iluminación LED ajustada al ${intensidad}%`, 'exito');
+        }
+
+        // Configurar riego
+        function configurarRiego() {
+            const duracion = document.getElementById('riegoDuracion').value;
+            document.getElementById('riegoEstado').innerHTML = '💧 Activado';
+            agregarHistorial(`Riego programado por ${duracion} minutos`, 'Éxito');
+            mostrarAlerta(`Sistema de riego activado por ${duracion} minutos`, 'exito');
+            
+            setTimeout(() => {
+                document.getElementById('riegoEstado').innerHTML = '✅ Listo';
+            }, duracion * 1000);
+        }
+
+        // Limpiar historial
+        function limpiarHistorial() {
+            if (confirm('¿Eliminar todo el historial de movimientos?')) {
+                historial = [];
+                guardarHistorial();
+                actualizarTablaHistorial();
+                mostrarAlerta('Historial eliminado', 'exito');
+            }
+        }
+
+        // Mostrar usuario
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const nombreElem = document.getElementById('nombreUsuario');
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (nombreElem) nombreElem.innerText = usuario;
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarHistorial();
+            actualizarBandejas();
+            configurarIluminacion();
+            document.getElementById('iluminacionLED').innerHTML = '💡 60%';
+            document.getElementById('riegoEstado').innerHTML = '✅ Listo';
+            document.getElementById('tempConservacion').innerText = '18.5';
+            document.getElementById('humedadConservacion').innerText = '65';
+            simularMonitoreo();
+        }
+
+        init();
+    </script>
+</body>
+</html>

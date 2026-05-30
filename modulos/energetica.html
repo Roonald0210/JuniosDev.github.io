@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Energético - Sistema Bernabéu</title>
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link rel="stylesheet" href="../css/energetica.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo-area">
+            <img class="escudo" src="../img/escudorealmadrid.png" alt="Escudo Real Madrid">
+            <div class="titulo-sistema">Sistema Inteligente de Gestión y Automatización<br>Estadio Santiago Bernabéu</div>
+        </div>
+        <div class="usuario-info" id="usuarioDisplay"></div>
+    </div>
+
+    <div class="nav-menu">
+        <a href="../dashboard.html">🏠 Inicio</a>
+        <a href="cesped.html">🌱 Césped</a>
+        <a href="eventos.html">📅 Eventos</a>
+        <a href="audiovisuales.html">📺 Audiovisuales</a>
+        <a href="publicidad.html">📢 Publicidad</a>
+        <a href="climatizacion.html">🌡️ Climatización</a>
+        <a href="seguridad.html">🔒 Seguridad</a>
+        <a href="energetica.html" style="background-color:#2c3e6d; color:white;">⚡ Energía</a>
+        <a href="mantenimiento.html">🔧 Mantenimiento</a>
+        <a href="redes.html">📡 Redes IoT</a>
+        <a href="reportes.html">📊 Reportes</a>
+        <a href="javascript:cerrarSesion()" style="background-color:#e74c3c; color:white;">🚪 Cerrar sesión</a>
+    </div>
+
+    <div class="container">
+        <!-- Cabecera -->
+        <div class="card">
+            <h2>⚡ Módulo 7: Gestión Energética</h2>
+            <p>Monitoreo en tiempo real de consumo eléctrico y agua, control de equipos, eficiencia energética y gestión de paneles solares.</p>
+        </div>
+
+        <!-- Medidores principales -->
+        <div class="consumo-grid" id="medidoresGrid"></div>
+
+        <!-- Gráfico de consumo por sistema -->
+        <div class="grafico-container">
+            <h3>📊 Consumo por sistema (kW)</h3>
+            <div id="graficoConsumo"></div>
+        </div>
+
+        <!-- Comparativa mensual -->
+        <div class="card">
+            <h3>📈 Comparativa mensual de consumo</h3>
+            <div class="comparativa-grid" id="comparativaGrid"></div>
+        </div>
+
+        <!-- Control de equipos -->
+        <div class="card">
+            <h3>🎮 Control de equipos (encendido/apagado automático)</h3>
+            <div class="equipos-grid" id="equiposGrid"></div>
+        </div>
+
+        <!-- Paneles solares -->
+        <div class="solar-panel">
+            <h3>☀️ Energía solar - Paneles fotovoltaicos</h3>
+            <div class="solar-stats" id="solarStats"></div>
+            <div class="barra-consumo" style="margin-top: 15px;">
+                <div class="barra-label">
+                    <span>⚡ Autosuficiencia energética</span>
+                    <span id="autosuficienciaLabel">0%</span>
+                </div>
+                <div class="barra-fondo">
+                    <div class="barra-lleno" id="barraAutosuficiencia" style="width: 0%; background: linear-gradient(90deg, #f39c12, #28a745);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas energéticas -->
+        <div class="card">
+            <h3>⚠️ Alertas de consumo eficiente</h3>
+            <div class="alertas-energeticas" id="alertasLista"></div>
+            <button class="btn-modulo" style="margin-top: 10px;" onclick="optimizarConsumo()">🤖 Optimización automática</button>
+        </div>
+
+        <!-- Optimización -->
+        <div class="optimizacion-panel" id="optimizacionPanel" style="display: none;">
+            <h3>✅ Recomendaciones de eficiencia</h3>
+            <div id="recomendaciones"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sistema Inteligente Santiago Bernabéu | Proyecto Análisis de Sistemas - Universidad Mariano Gálvez
+    </div>
+
+    <script src="../js/funciones.js"></script>
+    <script>
+        // Datos de consumo
+        let consumos = {
+            electrico: { valor: 1250, unidad: "kW", alerta: false, limite: 1500 },
+            agua: { valor: 8500, unidad: "L", alerta: false, limite: 10000 },
+            climatizacion: { valor: 450, unidad: "kW", alerta: false },
+            iluminacion: { valor: 280, unidad: "kW", alerta: false },
+            audiovisuales: { valor: 320, unidad: "kW", alerta: false }
+        };
+
+        // Equipos controlables
+        let equipos = [
+            { id: 1, nombre: "Sistema de climatización", icono: "❄️", consumo: 450, encendido: true },
+            { id: 2, nombre: "Iluminación LED estadio", icono: "💡", consumo: 280, encendido: true },
+            { id: 3, nombre: "Pantallas y sonido", icono: "📺", consumo: 320, encendido: true },
+            { id: 4, nombre: "Sistema de riego", icono: "🚿", consumo: 120, encendido: false },
+            { id: 5, nombre: "Ventilación forzada", icono: "💨", consumo: 200, encendido: true },
+            { id: 6, nombre: "Ascensor/ escaleras", icono: "🛗", consumo: 150, encendido: true }
+        ];
+
+        // Datos solares
+        let solar = {
+            produccion: 520,
+            capacidad: 800,
+            bateria: 65
+        };
+
+        // Comparativa mensual
+        let comparativaMensual = [
+            { mes: "Ene", consumo: 38500, variacion: -2 },
+            { mes: "Feb", consumo: 39200, variacion: 1.8 },
+            { mes: "Mar", consumo: 40500, variacion: 3.3 },
+            { mes: "Abr", consumo: 39800, variacion: -1.7 },
+            { mes: "May", consumo: 41200, variacion: 3.5 },
+            { mes: "Jun", consumo: 43500, variacion: 5.6 }
+        ];
+
+        let alertas = [];
+
+        // Cargar datos guardados
+        function cargarDatos() {
+            const consumosGuardados = localStorage.getItem('consumos_energeticos');
+            if (consumosGuardados) {
+                const datos = JSON.parse(consumosGuardados);
+                consumos.electrico.valor = datos.electrico || consumos.electrico.valor;
+                consumos.agua.valor = datos.agua || consumos.agua.valor;
+            }
+            
+            const equiposGuardados = localStorage.getItem('equipos_energeticos');
+            if (equiposGuardados) {
+                equipos = JSON.parse(equiposGuardados);
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('consumos_energeticos', JSON.stringify({
+                electrico: consumos.electrico.valor,
+                agua: consumos.agua.valor
+            }));
+            localStorage.setItem('equipos_energeticos', JSON.stringify(equipos));
+        }
+
+        // Agregar alerta
+        function agregarAlerta(mensaje) {
+            const nuevaAlerta = { id: Date.now(), mensaje: mensaje, fecha: new Date().toLocaleString() };
+            alertas.unshift(nuevaAlerta);
+            if (alertas.length > 10) alertas.pop();
+            renderizarAlertas();
+            
+            // Mostrar notificación visual
+            const panelOpt = document.getElementById('optimizacionPanel');
+            panelOpt.style.display = 'block';
+            setTimeout(() => {
+                if (alertas.length === 0) panelOpt.style.display = 'none';
+            }, 5000);
+        }
+
+        function renderizarAlertas() {
+            const container = document.getElementById('alertasLista');
+            if (alertas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777;">Sin alertas activas</p>';
+                return;
+            }
+            container.innerHTML = alertas.map(a => `
+                <div class="alerta-item">
+                    <span>⚠️ ${a.mensaje}</span>
+                    <span style="font-size:11px; color:#999;">${a.fecha}</span>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar medidores
+        function renderizarMedidores() {
+            const container = document.getElementById('medidoresGrid');
+            const electricoAlerta = consumos.electrico.valor > consumos.electrico.limite;
+            const aguaAlerta = consumos.agua.valor > consumos.agua.limite;
+            
+            container.innerHTML = `
+                <div class="medidor-card ${electricoAlerta ? 'alerta' : ''}">
+                    <div class="icono">⚡</div>
+                    <div class="valor">${consumos.electrico.valor}</div>
+                    <div class="unidad">${consumos.electrico.unidad}</div>
+                    <div class="label">Consumo eléctrico</div>
+                    <div style="font-size:11px; margin-top:5px;">Límite: ${consumos.electrico.limite} kW</div>
+                </div>
+                <div class="medidor-card ${aguaAlerta ? 'alerta' : ''}">
+                    <div class="icono">💧</div>
+                    <div class="valor">${consumos.agua.valor.toLocaleString()}</div>
+                    <div class="unidad">${consumos.agua.unidad}</div>
+                    <div class="label">Consumo de agua</div>
+                    <div style="font-size:11px; margin-top:5px;">Límite: ${consumos.agua.limite.toLocaleString()} L</div>
+                </div>
+                <div class="medidor-card">
+                    <div class="icono">🌡️</div>
+                    <div class="valor">${consumos.climatizacion.valor}</div>
+                    <div class="unidad">kW</div>
+                    <div class="label">Climatización</div>
+                </div>
+                <div class="medidor-card">
+                    <div class="icono">💡</div>
+                    <div class="valor">${consumos.iluminacion.valor}</div>
+                    <div class="unidad">kW</div>
+                    <div class="label">Iluminación</div>
+                </div>
+            `;
+        }
+
+        // Renderizar gráfico de consumo
+        function renderizarGrafico() {
+            const container = document.getElementById('graficoConsumo');
+            const sistemas = [
+                { nombre: "Climatización", valor: consumos.climatizacion.valor },
+                { nombre: "Iluminación", valor: consumos.iluminacion.valor },
+                { nombre: "Audiovisuales", valor: consumos.audiovisuales.valor },
+                { nombre: "Otros sistemas", valor: consumos.electrico.valor - (consumos.climatizacion.valor + consumos.iluminacion.valor + consumos.audiovisuales.valor) }
+            ];
+            
+            container.innerHTML = sistemas.map(s => `
+                <div class="barra-consumo">
+                    <div class="barra-label">
+                        <span>${s.nombre}</span>
+                        <span>${s.valor} kW</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-lleno" style="width: ${(s.valor / consumos.electrico.valor) * 100}%; background: linear-gradient(90deg, #2c3e6d, #28a745);">
+                            ${Math.round((s.valor / consumos.electrico.valor) * 100)}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar comparativa mensual
+        function renderizarComparativa() {
+            const container = document.getElementById('comparativaGrid');
+            const mesActual = comparativaMensual[comparativaMensual.length - 1];
+            
+            container.innerHTML = comparativaMensual.map(m => `
+                <div class="mes-card ${m === mesActual ? 'actual' : ''}">
+                    <div class="mes-nombre">${m.mes}</div>
+                    <div class="mes-consumo">${m.consumo.toLocaleString()} kWh</div>
+                    <div class="mes-variacion ${m.variacion > 0 ? 'variacion-up' : 'variacion-down'}">
+                        ${m.variacion > 0 ? '▲' : '▼'} ${Math.abs(m.variacion)}%
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar equipos
+        function renderizarEquipos() {
+            const container = document.getElementById('equiposGrid');
+            container.innerHTML = equipos.map(e => `
+                <div class="equipo-card ${e.encendido ? 'encendido' : 'apagado'}">
+                    <div class="equipo-icono">${e.icono}</div>
+                    <div class="equipo-nombre">${e.nombre}</div>
+                    <div class="equipo-consumo">⚡ ${e.consumo} kW</div>
+                    <button class="btn-equipo ${e.encendido ? 'btn-apagar' : 'btn-encender'}" onclick="toggleEquipo(${e.id})">
+                        ${e.encendido ? '🔴 Apagar' : '🟢 Encender'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleEquipo(id) {
+            const equipo = equipos.find(e => e.id === id);
+            equipo.encendido = !equipo.encendido;
+            
+            // Actualizar consumo según estado del equipo
+            if (equipo.encendido) {
+                consumos.electrico.valor += equipo.consumo;
+                agregarAlerta(`✅ ${equipo.nombre} encendido - Consumo +${equipo.consumo} kW`);
+            } else {
+                consumos.electrico.valor -= equipo.consumo;
+                agregarAlerta(`⏻ ${equipo.nombre} apagado - Ahorro ${equipo.consumo} kW`);
+            }
+            
+            // Actualizar consumos específicos
+            if (equipo.nombre.includes("climatización")) consumos.climatizacion.valor = equipo.encendido ? equipo.consumo : 0;
+            if (equipo.nombre.includes("Iluminación")) consumos.iluminacion.valor = equipo.encendido ? equipo.consumo : 0;
+            if (equipo.nombre.includes("Pantallas")) consumos.audiovisuales.valor = equipo.encendido ? equipo.consumo : 0;
+            
+            guardarDatos();
+            renderizarEquipos();
+            renderizarMedidores();
+            renderizarGrafico();
+            
+            // Verificar límites
+            if (consumos.electrico.valor > consumos.electrico.limite) {
+                agregarAlerta(`⚠️ Consumo eléctrico excede límite: ${consumos.electrico.valor} / ${consumos.electrico.limite} kW`);
+            }
+            
+            registrarLog(`${equipo.encendido ? 'Encendió' : 'Apagó'} ${equipo.nombre}`, 'Energética');
+        }
+
+        // Renderizar paneles solares
+        function renderizarSolar() {
+            const autosuficiencia = (solar.produccion / consumos.electrico.valor) * 100;
+            const autosuficienciaLimitada = Math.min(100, autosuficiencia);
+            
+            document.getElementById('solarStats').innerHTML = `
+                <div class="solar-item">
+                    <div class="solar-valor">${solar.produccion} kWh</div>
+                    <div class="solar-label">Producción actual</div>
+                </div>
+                <div class="solar-item">
+                    <div class="solar-valor">${solar.capacidad} kWh</div>
+                    <div class="solar-label">Capacidad instalada</div>
+                </div>
+                <div class="solar-item">
+                    <div class="solar-valor">${solar.bateria}%</div>
+                    <div class="solar-label">Batería almacenada</div>
+                </div>
+            `;
+            
+            document.getElementById('autosuficienciaLabel').innerText = `${Math.round(autosuficienciaLimitada)}%`;
+            document.getElementById('barraAutosuficiencia').style.width = `${autosuficienciaLimitada}%`;
+            document.getElementById('barraAutosuficiencia').innerText = `${Math.round(autosuficienciaLimitada)}%`;
+        }
+
+        // Optimización automática
+        function optimizarConsumo() {
+            const recomendaciones = [];
+            
+            // Verificar consumo eléctrico
+            if (consumos.electrico.valor > consumos.electrico.limite) {
+                const exceso = consumos.electrico.valor - consumos.electrico.limite;
+                recomendaciones.push(`⚠️ Consumo excede límite en ${exceso} kW. Se recomienda apagar equipos no esenciales.`);
+                
+                // Apagar equipos no esenciales automáticamente
+                const equiposNoEsenciales = equipos.filter(e => e.encendido && e.nombre.includes("Iluminación") || e.nombre.includes("Riego"));
+                equiposNoEsenciales.forEach(e => {
+                    if (e.encendido) {
+                        e.encendido = false;
+                        consumos.electrico.valor -= e.consumo;
+                        recomendaciones.push(`🤖 Se apagó automáticamente: ${e.nombre} (ahorro ${e.consumo} kW)`);
+                    }
+                });
+            }
+            
+            // Recomendaciones de eficiencia
+            if (solar.bateria > 80) {
+                recomendaciones.push(`☀️ Batería solar al ${solar.bateria}%. Se recomienda usar energía almacenada para picos de consumo.`);
+            }
+            
+            if (consumos.agua.valor > consumos.agua.limite) {
+                recomendaciones.push(`💧 Consumo de agua elevado. Revise sistema de riego y posibles fugas.`);
+            }
+            
+            if (recomendaciones.length === 0) {
+                recomendaciones.push(`✅ Todos los consumos dentro de rangos óptimos. Eficiencia energética: ${Math.round((solar.produccion / consumos.electrico.valor) * 100)}%`);
+            }
+            
+            // Mostrar panel de recomendaciones
+            const panelOpt = document.getElementById('optimizacionPanel');
+            const recomendacionesDiv = document.getElementById('recomendaciones');
+            recomendacionesDiv.innerHTML = recomendaciones.map(r => `<p style="margin: 5px 0;">${r}</p>`).join('');
+            panelOpt.style.display = 'block';
+            
+            // Guardar cambios
+            guardarDatos();
+            renderizarEquipos();
+            renderizarMedidores();
+            renderizarGrafico();
+            renderizarSolar();
+            
+            agregarAlerta("Optimización automática ejecutada");
+            registrarLog('Ejecutó optimización automática', 'Energética');
+            
+            // Ocultar después de 8 segundos
+            setTimeout(() => {
+                panelOpt.style.display = 'none';
+            }, 8000);
+        }
+
+        // Simular actualización de consumos
+        function simularConsumos() {
+            setInterval(() => {
+                // Variación aleatoria del consumo (simulación)
+                const variacion = (Math.random() - 0.5) * 100;
+                consumos.electrico.valor = Math.max(500, Math.min(2000, consumos.electrico.valor + variacion));
+                consumos.agua.valor = Math.max(5000, Math.min(12000, consumos.agua.valor + variacion * 5));
+                
+                // Simular producción solar variable (día/noche)
+                const hora = new Date().getHours();
+                if (hora >= 8 && hora <= 18) {
+                    solar.produccion = Math.min(solar.capacidad, solar.produccion + (Math.random() * 20));
+                    solar.bateria = Math.min(100, solar.bateria + (Math.random() * 5));
+                } else {
+                    solar.produccion = Math.max(0, solar.produccion - (Math.random() * 30));
+                    solar.bateria = Math.max(0, solar.bateria - (Math.random() * 3));
+                }
+                
+                // Verificar alertas
+                if (consumos.electrico.valor > consumos.electrico.limite) {
+                    agregarAlerta(`⚠️ Consumo eléctrico elevado: ${Math.round(consumos.electrico.valor)} kW`);
+                }
+                
+                if (consumos.agua.valor > consumos.agua.limite) {
+                    agregarAlerta(`💧 Consumo de agua elevado: ${Math.round(consumos.agua.valor)} L`);
+                }
+                
+                renderizarMedidores();
+                renderizarGrafico();
+                renderizarSolar();
+                
+                if (alertas.length > 5) {
+                    // Mostrar recomendación de optimización
+                    document.getElementById('optimizacionPanel').style.display = 'block';
+                }
+            }, 25000);
+        }
+
+        function mostrarUsuario() {
+            const usuario = localStorage.getItem('usuario_bernabeu') || 'Operador';
+            const displayElem = document.getElementById('usuarioDisplay');
+            if (displayElem) displayElem.innerHTML = `👤 ${usuario}`;
+        }
+
+        // Inicializar
+        function init() {
+            mostrarUsuario();
+            cargarDatos();
+            renderizarMedidores();
+            renderizarGrafico();
+            renderizarComparativa();
+            renderizarEquipos();
+            renderizarSolar();
+            renderizarAlertas();
+            simularConsumos();
+            registrarLog('Módulo Gestión Energética iniciado', 'Energética');
+        }
+
+        init();
+    </script>
+</body>
+</html>

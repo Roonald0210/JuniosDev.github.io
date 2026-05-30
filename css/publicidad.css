@@ -1,0 +1,261 @@
+/* ============================================
+   ESTILOS ESPECÍFICOS - MÓDULO PUBLICIDAD
+   Sistema Inteligente Santiago Bernabéu
+   ============================================ */
+
+/* Panel de campañas activas */
+.campanas-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+}
+
+.stat-card .numero {
+    font-size: 32px;
+    font-weight: bold;
+    color: #2c3e6d;
+}
+
+.stat-card .label {
+    font-size: 13px;
+    color: #777;
+    margin-top: 5px;
+}
+
+/* Lista de anunciantes */
+.anunciantes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.anunciante-card {
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.anunciante-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.anunciante-card.seleccionado {
+    border: 2px solid #2c3e6d;
+    background-color: #f0f4fc;
+}
+
+.anunciante-nombre {
+    font-weight: bold;
+    font-size: 18px;
+    color: #2c3e6d;
+    margin-bottom: 8px;
+}
+
+.anunciante-info {
+    font-size: 12px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.anunciante-total {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 10px;
+    color: #28a745;
+}
+
+/* Tabla de campañas */
+.campanas-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.campanas-table th,
+.campanas-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.campanas-table th {
+    background-color: #2c3e6d;
+    color: white;
+    font-weight: bold;
+}
+
+.campanas-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.estado-activa {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.estado-pausada {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.estado-finalizada {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* Configuración de programación */
+.programacion-panel {
+    background-color: #f8f9fa;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.dias-semana-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.dia-check {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background-color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+}
+
+.dia-check input {
+    margin: 0;
+}
+
+.horario-inputs {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.horario-inputs label {
+    font-weight: bold;
+}
+
+/* Pantallas asignadas */
+.pantallas-publicidad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.pantalla-publicidad-item {
+    background-color: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pantalla-publicidad-item.seleccionada {
+    background-color: #2c3e6d;
+    color: white;
+    border-color: #2c3e6d;
+}
+
+.pantalla-publicidad-item input {
+    margin: 0;
+}
+
+/* Reportes de impresiones */
+.reporte-preview {
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid #e0e0e0;
+}
+
+.barra-progreso {
+    background-color: #e0e0e0;
+    border-radius: 10px;
+    height: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.barra-llenado {
+    background-color: #28a745;
+    height: 100%;
+    transition: width 0.5s ease;
+}
+
+/* Formularios */
+.formulario-campana {
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 25px;
+    border: 1px solid #e0e0e0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .campanas-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .anunciantes-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .campanas-table {
+        font-size: 12px;
+    }
+    
+    .campanas-table th,
+    .campanas-table td {
+        padding: 8px;
+    }
+    
+    .horario-inputs {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
